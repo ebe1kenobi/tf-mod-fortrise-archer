@@ -21,7 +21,7 @@
 
 param(
   [string]$Game = "C:\Program Files (x86)\Steam\steamapps\common\TowerFall",
-  [string]$Out = "D:\__dev\code\archive\tf-archer\vanilla",
+  [string]$Out = ".\vanilla",
   [string]$Only = "*"
 )
 
