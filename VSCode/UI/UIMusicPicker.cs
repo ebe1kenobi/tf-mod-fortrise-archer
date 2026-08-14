@@ -60,13 +60,13 @@ namespace TFModFortRiseArcher
       Main.BackState = back;
       Main.TweenBGCameraToY(2);
 
-      Main.Add(new UIPickerHeader(new Vector2(160f, 34f), MusicEditing.Subject ?? "", "VICTORY MUSIC"));
+      ScreenExtras.Add(Main, new UIPickerHeader(new Vector2(160f, 34f), MusicEditing.Subject ?? "", "VICTORY MUSIC"));
 
       List<string> files = ForgeMusic.BankFiles();
 
       if (files.Count == 0)
       {
-        Main.Add(new UIMusicBankHint(new Vector2(160f, 120f)));
+        ScreenExtras.Add(Main, new UIMusicBankHint(new Vector2(160f, 120f)));
         Main.MaxUICameraY = 0f;
         Main.ToStartSelected = null;
         return;
@@ -124,6 +124,10 @@ namespace TFModFortRiseArcher
 
     public override void Destroy()
     {
+      // Retire les bandeaux et messages poses par cet ecran : MainMenu ne
+      // balaie que les MenuItem.
+      ScreenExtras.Clear();
+
       // Les delegues designent le profil ou l'archer qu'on vient de quitter : les
       // garder ferait ecrire dans un objet qui n'est plus a l'ecran.
       MusicEditing.Get = null;

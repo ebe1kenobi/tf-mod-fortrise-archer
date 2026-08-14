@@ -87,11 +87,15 @@ namespace TFModFortRiseArcher
       MenuNav.Track(Main, rows);
       Main.ToStartSelected = rows[MenuNav.Resume(Main, rows.Count)];
 
-      Main.Add(new UIPoolHint(new Vector2(160f, 224f)));
+      ScreenExtras.Add(Main, new UIPoolHint(new Vector2(160f, 224f)));
     }
 
     public override void Destroy()
     {
+      // Retire les bandeaux et messages poses par cet ecran : MainMenu ne
+      // balaie que les MenuItem.
+      ScreenExtras.Clear();
+
     }
 
     private UIMenuRow MakeEventRow(int index, string soundEvent)

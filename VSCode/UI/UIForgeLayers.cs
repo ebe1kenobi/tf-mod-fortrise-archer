@@ -72,7 +72,7 @@ namespace TFModFortRiseArcher
 
       Bound();
 
-      Main.Add(new UIPickerHeader(new Vector2(160f, 34f), design.Name, slot.Label));
+      ScreenExtras.Add(Main, new UIPickerHeader(new Vector2(160f, 34f), design.Name, slot.Label));
 
       preview = new UIForgeLayerPreview(PreviewPosition, Layer, SheetNote);
       preview.Show(design, slot.Key);
@@ -187,6 +187,10 @@ namespace TFModFortRiseArcher
 
     public override void Destroy()
     {
+      // Retire les bandeaux et messages poses par cet ecran : MainMenu ne
+      // balaie que les MenuItem.
+      ScreenExtras.Clear();
+
       ForgeStorage.Save();
 
       preview?.Release();

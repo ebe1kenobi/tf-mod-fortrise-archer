@@ -112,6 +112,7 @@ namespace TFModFortRiseArcher
       // On retient l'interop sans interroger : voir PowerImport.Bind. La resolution
       // a lieu a l'ouverture d'une fiche, quand tous les mods sont charges.
       PowerImport.Bind(context.Interop);
+      AiImport.Bind(context.Interop);
     }
   }
 }

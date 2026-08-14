@@ -6,11 +6,7 @@ set DLL_MOD_FILE_NAME=TFModFortRiseArcher.dll
 set PDB_MOD_FILE_NAME=TFModFortRiseArcher.pdb
 set MODULE_DIR_NAME=tf-mod-fortrise-archer
 
-REM Le mod s'appelle desormais Archer ; le REPERTOIRE, lui, n'a pas pu etre
-REM renomme - VSCode et Visual Studio le tenaient ouvert. Quand il sera libre :
-REM   ren D:\__dev\code\FR5tf-mod-fortrise-profiles FR5tf-mod-fortrise-archer
-REM et remplacer profiles par archer dans la ligne qui suit. Rien d'autre a changer.
-set REPO_PATH=D:\__dev\code\FR5tf-mod-fortrise-profiles\
+set REPO_PATH=D:\__dev\code\tf-mod-fortrise-archer\
 set REPO_SCRIPT_PATH=%REPO_PATH%script\
 set REPO_BUILD_PATH=%REPO_PATH%VSCode\bin\Debug\net10.0\
 set REPO_RELEASE_PATH=%REPO_PATH%release\

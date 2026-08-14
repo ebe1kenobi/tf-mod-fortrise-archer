@@ -35,7 +35,7 @@ corrigees.
 
 ## Ce qu'il faut pour faire un archer
 
-Releve sur `FR5tf-mod-fortrise-archer-brones`, qui est le precedent complet et qui
+Releve sur `tf-mod-fortrise-archer-brones`, qui est le precedent complet et qui
 tourne. Un archer TowerFall n'est pas une image, c'est une vingtaine de planches.
 
 | Piece | Format | D'ou elle vient |

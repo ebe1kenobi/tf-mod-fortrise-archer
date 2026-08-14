@@ -57,7 +57,7 @@ namespace TFModFortRiseArcher
       Main.BackState = MenuNav.Arrive(Main, voiceState);
       Main.TweenBGCameraToY(2);
 
-      Main.Add(new UIPickerHeader(new Vector2(160f, 34f), design.Name, action.Label));
+      ScreenExtras.Add(Main, new UIPickerHeader(new Vector2(160f, 34f), design.Name, action.Label));
 
       ProfileSfx.RefreshPool();
       IReadOnlyList<SoundFile> pool = ProfileSfx.Pool;
@@ -86,7 +86,7 @@ namespace TFModFortRiseArcher
 
       if (pool.Count == 0)
       {
-        Main.Add(new UIForgeVoiceHint(new Vector2(160f, 120f)));
+        ScreenExtras.Add(Main, new UIForgeVoiceHint(new Vector2(160f, 120f)));
       }
 
       for (int i = 0; i < rows.Count; i++)
@@ -114,6 +114,10 @@ namespace TFModFortRiseArcher
 
     public override void Destroy()
     {
+      // Retire les bandeaux et messages poses par cet ecran : MainMenu ne
+      // balaie que les MenuItem.
+      ScreenExtras.Clear();
+
       // Le choix est deja enregistre a la validation : il n'y a rien a sauver ici.
       // Il y a en revanche un son a couper - quitter l'ecran doit couper ce qu'on
       // etait en train d'ecouter.

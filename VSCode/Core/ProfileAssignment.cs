@@ -38,10 +38,23 @@ namespace TFModFortRiseArcher
       if (profile == null)
       {
         assigned.Remove(playerIndex);
+
+        // Plus de profil : l'emplacement revient a son humain. Sans ce retour, un
+        // emplacement ou l'on vient de retirer un profil d'IA resterait pilote par
+        // elle, et le joueur ne reprendrait jamais la main.
+        AiImport.Apply(playerIndex, AiImport.Human);
         return;
       }
 
       assigned[playerIndex] = profile;
+
+      // C'est ICI que l'IA se branche, et pas dans la fiche du profil : c'est le
+      // RATTACHEMENT a un emplacement qui decide qui joue. Editer un profil ne doit
+      // pas changer qui tient la manette, et le meme profil rattache ailleurs doit
+      // emmener son pilote avec lui.
+      //
+      // Sans agent, ou sans mod d'IA, Apply remet simplement l'humain.
+      AiImport.Apply(playerIndex, profile.Ai);
     }
 
     public static string NameOf(int playerIndex)

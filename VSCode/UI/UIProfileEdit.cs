@@ -67,6 +67,22 @@ namespace TFModFortRiseArcher
       archerRow.OnRight = () => CycleArcher(1);
       rows.Add(archerRow);
 
+      // Qui pilote ce profil. Juste sous l'archer parce que c'est du meme ordre :
+      // l'identite de l'archer, avant tout ce qui l'habille.
+      //
+      // Toujours posee, meme sans mod d'IA : elle est alors grisee sur HUMAN. C'est le
+      // seul moyen d'apprendre qu'une IA peut prendre ce profil - avec ses pouvoirs,
+      // ses sons et ses couleurs, puisque tout cela vit dans le profil et non dans le
+      // pilote.
+      UIMenuRow aiRow = MakeRow(rows.Count, "CONTROL");
+      aiRow.RightText = () => AiLabel(profile.Ai);
+      aiRow.OnLeft = () => CycleAi(-1);
+      aiRow.OnRight = () => CycleAi(1);
+      aiRow.OnConfirmed = () => CycleAi(1);
+      aiRow.IsInactive = () => !AiImport.Available;
+      aiRow.InactiveText = () => "HUMAN (NO AI MOD)";
+      rows.Add(aiRow);
+
       UIMenuRow costumeRow = MakeRow(rows.Count, "COSTUME");
       costumeRow.RightText = CostumeLabel;
       costumeRow.OnLeft = ToggleCostume;
@@ -74,29 +90,44 @@ namespace TFModFortRiseArcher
       costumeRow.OnConfirmed = ToggleCostume;
       rows.Add(costumeRow);
 
-      // Seulement quand Aura repond : sans lui, la liste des pouvoirs serait vide
-      // et la rubrique ne proposerait rien. La fiche tient tout juste dans la
-      // hauteur d'ecran, autant ne pas y laisser une ligne inerte.
-      if (PowerImport.Available)
-      {
-        // Deux rubriques, une par gachette du haut : le mod Power donne un
-        // emplacement a chacune, et le vol est l'un des pouvoirs proposes. Les
-        // libelles nomment la touche plutot que le rang - "POWER 2" ne dirait pas
-        // ou appuyer.
-        UIMenuRow powerRow = MakeRow(rows.Count, "POWER LB");
-        powerRow.RightText = () => PowerLabel(profile.Power);
-        powerRow.OnLeft = () => CyclePower(-1, false);
-        powerRow.OnRight = () => CyclePower(1, false);
-        powerRow.OnConfirmed = () => CyclePower(1, false);
-        rows.Add(powerRow);
+      // Les rubriques de pouvoir sont TOUJOURS posees, meme sans le mod Power - elles
+      // sont alors grisees et disent ce qui manque. Les cacher etait plus propre a
+      // l'ecran, mais personne ne pouvait deviner qu'un mod complementaire existait :
+      // une rubrique absente ne dit rien, une rubrique grisee dit qu'il manque une
+      // piece.
+      //
+      // Deux rubriques, une par gachette du haut : le mod Power donne un emplacement a
+      // chacune. Les libelles nomment la touche plutot que le rang - "POWER 2" ne
+      // dirait pas ou appuyer.
+      UIMenuRow powerRow = MakeRow(rows.Count, "POWER LB");
+      powerRow.RightText = () => PowerLabel(profile.Power);
+      powerRow.OnLeft = () => CyclePower(-1, false);
+      powerRow.OnRight = () => CyclePower(1, false);
+      powerRow.OnConfirmed = () => CyclePower(1, false);
+      powerRow.IsInactive = () => !PowerImport.Available;
+      powerRow.InactiveText = () => NeedsPower;
+      rows.Add(powerRow);
 
-        UIMenuRow power2Row = MakeRow(rows.Count, "POWER RB");
-        power2Row.RightText = () => PowerLabel(profile.Power2);
-        power2Row.OnLeft = () => CyclePower(-1, true);
-        power2Row.OnRight = () => CyclePower(1, true);
-        power2Row.OnConfirmed = () => CyclePower(1, true);
-        rows.Add(power2Row);
-      }
+      UIMenuRow power2Row = MakeRow(rows.Count, "POWER RB");
+      power2Row.RightText = () => PowerLabel(profile.Power2);
+      power2Row.OnLeft = () => CyclePower(-1, true);
+      power2Row.OnRight = () => CyclePower(1, true);
+      power2Row.OnConfirmed = () => CyclePower(1, true);
+      power2Row.IsInactive = () => !PowerImport.Available;
+      power2Row.InactiveText = () => NeedsPower;
+      rows.Add(power2Row);
+
+      // L'habillage du halo, sous les deux pouvoirs : c'est l'archer qui le porte, pas
+      // la gachette, donc un seul pour les deux. Le mettre ici plutot qu'avec les
+      // couleurs le range avec ce dont il depend.
+      UIMenuRow auraRow = MakeRow(rows.Count, "AURA");
+      auraRow.RightText = () => AuraLabel(profile.Aura);
+      auraRow.OnLeft = () => CycleAura(-1);
+      auraRow.OnRight = () => CycleAura(1);
+      auraRow.OnConfirmed = () => CycleAura(1);
+      auraRow.IsInactive = () => !PowerImport.AuraAvailable;
+      auraRow.InactiveText = () => NeedsPower;
+      rows.Add(auraRow);
 
       // La musique de victoire, et non un son de plus : elle remplace la piste de fin
       // de manche au lieu de se jouer par-dessus, elle n'a donc rien a faire dans
@@ -195,6 +226,92 @@ namespace TFModFortRiseArcher
       return string.IsNullOrEmpty(powerId)
           ? "DEFAULT"
           : PowerImport.TitleOf(powerId).ToUpperInvariant();
+    }
+
+    /// <summary>Ce qu'on affiche a droite d'une rubrique que le mod Power remplirait.</summary>
+    private const string NeedsPower = "NEEDS POWER MOD";
+
+    /// <summary>Le pilote, ou HUMAN quand aucun agent n'est choisi.</summary>
+    private static string AiLabel(string agent)
+    {
+      return string.IsNullOrEmpty(agent) ? "HUMAN" : agent.ToUpperInvariant();
+    }
+
+    /// <summary>
+    /// Fait defiler les pilotes : HUMAN d'abord, puis les agents installes.
+    ///
+    /// HUMAN est ajoute ici et n'est pas dans la liste rendue par LoaderAI : cette
+    /// liste ne contient que des agents, et l'humain n'en est pas un.
+    /// </summary>
+    private void CycleAi(int direction)
+    {
+      string[] types = AiImport.Types();
+      if (types.Length == 0)
+      {
+        return;
+      }
+
+      // Position dans le cycle : 0 = HUMAN, puis les agents. Un agent inconnu - mod
+      // d'IA retire depuis l'enregistrement - est traite comme HUMAN.
+      int position = 0;
+      for (int i = 0; i < types.Length; i++)
+      {
+        if (string.Equals(types[i], profile.Ai, StringComparison.OrdinalIgnoreCase))
+        {
+          position = i + 1;
+          break;
+        }
+      }
+
+      int count = types.Length + 1;
+      position = (position + direction % count + count) % count;
+
+      profile.Ai = position == 0 ? "" : types[position - 1];
+
+      Sounds.ui_move1.Play(160f, 1f);
+    }
+
+    /// <summary>Libelle de l'habillage, ou "FROM POWER" quand rien n'est choisi.</summary>
+    private static string AuraLabel(string auraId)
+    {
+      return string.IsNullOrEmpty(auraId)
+          ? "FROM POWER"
+          : PowerImport.AuraTitleOf(auraId).ToUpperInvariant();
+    }
+
+    /// <summary>
+    /// Fait defiler les habillages, avec "suivre le pouvoir" comme premiere entree.
+    ///
+    /// Le mod Power met deja ce neutre en tete de sa propre liste : on ne le rajoute
+    /// donc pas ici, contrairement aux pouvoirs, dont la liste ne contient que des
+    /// pouvoirs.
+    /// </summary>
+    private void CycleAura(int direction)
+    {
+      string[] ids = PowerImport.AuraIds();
+      if (ids.Length == 0)
+      {
+        return;
+      }
+
+      int position = 0;
+      for (int i = 0; i < ids.Length; i++)
+      {
+        if (string.Equals(ids[i], profile.Aura, StringComparison.OrdinalIgnoreCase))
+        {
+          position = i;
+          break;
+        }
+      }
+
+      position = (position + direction % ids.Length + ids.Length) % ids.Length;
+
+      // Le neutre est enregistre comme la chaine vide : un profil ecrit avant que
+      // cette rubrique existe, et un profil remis sur "suivre le pouvoir", doivent
+      // donner le meme fichier.
+      profile.Aura = position == 0 ? "" : ids[position];
+
+      Sounds.ui_move1.Play(160f, 1f);
     }
 
     /// <summary>

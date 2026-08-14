@@ -84,7 +84,7 @@ namespace TFModFortRiseArcher
 
       Main.TweenBGCameraToY(2);
 
-      Main.Add(new UIPickerHeader(new Vector2(160f, 34f), design.Name,
+      ScreenExtras.Add(Main, new UIPickerHeader(new Vector2(160f, 34f), design.Name,
           slot == null ? "ALL FRAMES" : slot.Label));
 
       thumb = new UIForgeCellThumb(PreviewPosition);
@@ -170,6 +170,10 @@ namespace TFModFortRiseArcher
 
     public override void Destroy()
     {
+      // Retire les bandeaux et messages poses par cet ecran : MainMenu ne
+      // balaie que les MenuItem.
+      ScreenExtras.Clear();
+
       ForgeStorage.Save();
 
       thumb?.Release();

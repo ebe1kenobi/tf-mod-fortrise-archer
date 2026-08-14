@@ -19,6 +19,7 @@ namespace TFModFortRiseArcher
 
     private static IModInterop interop;
     private static IPowerModApi api;
+    private static IPowerAuraApi apiAura;
 
     /// <summary>
     /// Retient de quoi interroger les autres mods. On ne peut PAS resoudre l'API
@@ -65,8 +66,93 @@ namespace TFModFortRiseArcher
       }
     }
 
+    /// <summary>
+    /// La liste des habillages, demandee a part. Un mod Power anterieur ne la connait
+    /// pas : la rubrique AURA ne s'affiche alors pas, et les pouvoirs continuent de
+    /// fonctionner - ce qui n'aurait pas ete le cas en ajoutant ces methodes a
+    /// l'interface des pouvoirs.
+    /// </summary>
+    private static IPowerAuraApi ApiAura
+    {
+      get
+      {
+        if (apiAura != null)
+        {
+          return apiAura;
+        }
+
+        if (interop == null)
+        {
+          return null;
+        }
+
+        try
+        {
+          apiAura = interop.GetApi<IPowerAuraApi>("Power");
+        }
+        catch (Exception)
+        {
+          // Mod absent, ou trop ancien pour connaitre les habillages.
+        }
+
+        return apiAura;
+      }
+    }
+
     /// <summary>Vrai quand Aura repond : c'est ce qui decide d'afficher la rubrique.</summary>
     public static bool Available => Api != null;
+
+    /// <summary>Vrai quand le mod Power sait proposer des habillages.</summary>
+    public static bool AuraAvailable => ApiAura != null;
+
+    /// <summary>Les habillages proposables, ou un tableau vide.</summary>
+    public static string[] AuraIds()
+    {
+      IPowerAuraApi auras = ApiAura;
+      if (auras == null)
+      {
+        return None;
+      }
+
+      try
+      {
+        return auras.GetAuraIds() ?? None;
+      }
+      catch (Exception ex)
+      {
+        Log.Info($"[Power] GetAuraIds a echoue : {ex.Message}");
+        return None;
+      }
+    }
+
+    /// <summary>
+    /// Libelle d'un habillage. Rend l'identifiant tel quel s'il est inconnu : un
+    /// profil enregistre avec un habillage depuis retire doit rester lisible.
+    /// </summary>
+    public static string AuraTitleOf(string auraId)
+    {
+      if (string.IsNullOrEmpty(auraId))
+      {
+        return "";
+      }
+
+      IPowerAuraApi auras = ApiAura;
+      if (auras == null)
+      {
+        return auraId;
+      }
+
+      try
+      {
+        string title = auras.GetAuraTitle(auraId);
+        return string.IsNullOrEmpty(title) ? auraId : title;
+      }
+      catch (Exception ex)
+      {
+        Log.Info($"[Power] GetAuraTitle a echoue : {ex.Message}");
+        return auraId;
+      }
+    }
 
     /// <summary>Les pouvoirs proposables, ou un tableau vide sans Aura.</summary>
     public static string[] PowerIds()

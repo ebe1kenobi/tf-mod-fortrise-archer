@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verifie que l'assemblage de la forge donne bien les planches attendues.
 
-Le mod `FR5tf-mod-fortrise-archer-brones` contient un archer complet, fabrique a la
+Le mod `tf-mod-fortrise-archer-brones` contient un archer complet, fabrique a la
 main puis eprouve en jeu. Ses planches sont donc une reference : si la forge, partie
 de la meme planche source et des memes coordonnees, ne les retrouve pas au pixel
 pres, c'est la forge qui a tort.
@@ -34,7 +34,7 @@ from forge_preview import BODY_SLOTS, CORPSE_SLOTS, FRAME, LAYOUT, WINDOW
 
 DEFAULT_BANK = Path(r"D:\__dev\code\archive\tf-archer\sprites")
 DEFAULT_REF = Path(
-    r"D:\__dev\code\FR5tf-mod-fortrise-archer-brones\ModFile\Content\Atlas\sprites"
+    r"D:\__dev\code\tf-mod-fortrise-archer-brones\ModFile\Content\Atlas\sprites"
 )
 
 # Les deux archers du mod de reference, et la planche dont chacun sort.

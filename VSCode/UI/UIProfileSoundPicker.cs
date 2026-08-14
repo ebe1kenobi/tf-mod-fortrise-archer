@@ -48,13 +48,13 @@ namespace TFModFortRiseArcher
       Main.BackState = MenuNav.Arrive(Main, soundsState);
       Main.TweenBGCameraToY(2);
 
-      Main.Add(new UIPickerHeader(new Vector2(160f, 34f), profile.Name, soundEvent));
+      ScreenExtras.Add(Main, new UIPickerHeader(new Vector2(160f, 34f), profile.Name, soundEvent));
 
       IReadOnlyList<SoundFile> files = ProfileSfx.Pool;
 
       if (files.Count == 0)
       {
-        Main.Add(new UIPoolHint(new Vector2(160f, 120f)));
+        ScreenExtras.Add(Main, new UIPoolHint(new Vector2(160f, 120f)));
         Main.MaxUICameraY = 0f;
         Main.ToStartSelected = null;
         return;
@@ -118,6 +118,10 @@ namespace TFModFortRiseArcher
 
     public override void Destroy()
     {
+      // Retire les bandeaux et messages poses par cet ecran : MainMenu ne
+      // balaie que les MenuItem.
+      ScreenExtras.Clear();
+
     }
 
     /// <summary>

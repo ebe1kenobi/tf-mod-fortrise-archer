@@ -41,7 +41,7 @@ namespace TFModFortRiseArcher
 
       if (candidates.Count == 0)
       {
-        Main.Add(new UIForgeImportHint(new Vector2(160f, 120f)));
+        ScreenExtras.Add(Main, new UIForgeImportHint(new Vector2(160f, 120f)));
         Main.MaxUICameraY = 0f;
         Main.ToStartSelected = null;
         return;
@@ -95,6 +95,10 @@ namespace TFModFortRiseArcher
 
     public override void Destroy()
     {
+      // Retire les bandeaux et messages poses par cet ecran : MainMenu ne
+      // balaie que les MenuItem.
+      ScreenExtras.Clear();
+
     }
 
     /// <summary>

@@ -93,7 +93,7 @@ namespace TFModFortRiseArcher
       }
 
       Main.Add(rows);
-      Main.Add(new UIImagePoolHint(new Vector2(160f, 224f)));
+      ScreenExtras.Add(Main, new UIImagePoolHint(new Vector2(160f, 224f)));
 
       Main.MaxUICameraY = 0f;
       // Le curseur retrouve la ligne qu'on avait quittee, et non la premiere :
@@ -104,6 +104,10 @@ namespace TFModFortRiseArcher
 
     public override void Destroy()
     {
+      // Retire les bandeaux et messages poses par cet ecran : MainMenu ne
+      // balaie que les MenuItem.
+      ScreenExtras.Clear();
+
     }
   }
 

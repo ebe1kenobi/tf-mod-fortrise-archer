@@ -38,6 +38,21 @@ namespace TFModFortRiseArcher
     public Action OnSelected;
 
     /// <summary>
+    /// Une ligne PRESENTE mais qu'on ne peut pas changer, parce qu'il manque quelque
+    /// chose - le mod qui la remplit, une IA installee.
+    ///
+    /// Elle est affichee grisee plutot que cachee : une rubrique absente ne dit rien,
+    /// alors qu'une rubrique grisee dit qu'elle existe et qu'il manque une piece. On
+    /// apprend ainsi qu'un mod complementaire existe sans avoir a lire le README.
+    /// </summary>
+    public Func<bool> IsInactive;
+
+    /// <summary>Ce qui manque, affiche a droite quand la ligne est inactive.</summary>
+    public Func<string> InactiveText;
+
+    private bool Inactive => IsInactive != null && IsInactive();
+
+    /// <summary>
     /// Dessine par-dessus la ligne, une fois son texte pose. Sert aux lignes qui ont
     /// besoin de montrer autre chose qu'un libelle - une pastille de couleur, par
     /// exemple, qu'aucun code hexadecimal ne remplace a l'oeil.
@@ -80,6 +95,14 @@ namespace TFModFortRiseArcher
         return;
       }
 
+      // Inactive : la ligne se selectionne encore - c'est ce qui permet de LIRE ce
+      // qui manque - mais aucune de ses actions ne part. Base.Update a deja tourne,
+      // donc le curseur continue de la traverser normalement.
+      if (Inactive)
+      {
+        return;
+      }
+
       if (OnAlt != null && MenuInput.Alt)
       {
         OnAlt();
@@ -108,7 +131,17 @@ namespace TFModFortRiseArcher
     {
       base.Render();
 
+      bool inactive = Inactive;
+
       Color color = Selected ? OptionsButton.SelectedColor : OptionsButton.NotSelectedColor;
+
+      // Grise, meme selectionnee : c'est le seul signe qui distingue une ligne qu'on
+      // ne peut pas changer d'une ligne dont on n'a simplement pas trouve la touche.
+      if (inactive)
+      {
+        color = Color.Lerp(color, Color.Gray, 0.75f);
+      }
+
       var offset = new Vector2(5f * selectedWiggler.Value, 0f);
 
       // Les libelles passent par le filtre : un caractere inconnu de la police ferait
@@ -118,7 +151,9 @@ namespace TFModFortRiseArcher
 
       OnRendered?.Invoke();
 
-      string right = MenuText.Safe(RightText?.Invoke());
+      // Inactive, la valeur cede la place a ce qui manque : afficher DEFAULT a cote
+      // d'une rubrique qu'on ne peut pas changer laisserait croire a un reglage.
+      string right = MenuText.Safe(inactive ? InactiveText?.Invoke() : RightText?.Invoke());
       if (string.IsNullOrEmpty(right))
       {
         return;
@@ -126,7 +161,7 @@ namespace TFModFortRiseArcher
 
       // Les chevrons ne sont montres que sur la ligne selectionnee : ils indiquent
       // que la valeur se change sur place, sans encombrer les autres lignes.
-      if (Selected && (OnLeft != null || OnRight != null))
+      if (Selected && !inactive && (OnLeft != null || OnRight != null))
       {
         right = "< " + right + " >";
       }

@@ -73,6 +73,35 @@ namespace TFModFortRiseArcher
     public string Power2 { get; set; } = "";
 
     /// <summary>
+    /// Habillage du halo, par son identifiant ("Gold", "Violet"...), ou vide pour
+    /// garder celui que le pouvoir impose.
+    ///
+    /// Un SEUL habillage pour les deux pouvoirs, et non un par emplacement : le halo
+    /// est porte par l'archer, pas par la gachette. En donner un a chaque emplacement
+    /// obligerait a en changer au moment ou l'on presse - un clignotement, et plus
+    /// aucun moyen de reconnaitre un adversaire a son aura.
+    ///
+    /// Vide par defaut, comme les pouvoirs : un profil qui ne choisit rien garde
+    /// exactement l'apparence qu'il avait avant que cette liste existe.
+    /// </summary>
+    public string Aura { get; set; } = "";
+
+    /// <summary>
+    /// Qui pilote cet archer : la chaine vide pour un humain, sinon le type d'un agent
+    /// installe ("Jimmy").
+    ///
+    /// C'est ce qui fait qu'une IA cesse d'etre un mode de controle a part pour devenir
+    /// un profil comme un autre : elle a un nom, un archer, des couleurs, des sons et
+    /// des pouvoirs, parce que tout cela vit dans le profil et non dans le pilote.
+    ///
+    /// Une chaine et non un booleen : la liste des agents appartient a LoaderAI, qui
+    /// peut en ajouter - une autre IA, ou plusieurs niveaux de difficulte d'une meme -
+    /// sans que ce mod change. Un profil enregistre avec un agent devenu inconnu
+    /// retombe simplement sur l'humain.
+    /// </summary>
+    public string Ai { get; set; } = "";
+
+    /// <summary>
     /// Musique de fin de manche quand ce profil gagne, ou vide pour laisser celle de
     /// l'archer.
     ///

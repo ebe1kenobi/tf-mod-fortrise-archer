@@ -84,10 +84,10 @@ namespace TFModFortRiseArcher
 
       Main.TweenBGCameraToY(2);
 
-      Main.Add(new UIPickerHeader(new Vector2(160f, 34f), design.Name, slot.Label));
+      ScreenExtras.Add(Main, new UIPickerHeader(new Vector2(160f, 34f), design.Name, slot.Label));
 
       // Ne s'affiche qu'au niveau des planches, et seulement s'il y en a d'ecartees.
-      Main.Add(new UIForgeHiddenNote(new Vector2(160f, 46f), () => opened == null));
+      ScreenExtras.Add(Main, new UIForgeHiddenNote(new Vector2(160f, 46f), () => opened == null));
 
       thumb = new UIForgeCellPreview(ThumbPosition);
       Main.Add(thumb);
@@ -113,6 +113,10 @@ namespace TFModFortRiseArcher
 
     public override void Destroy()
     {
+      // Retire les bandeaux et messages poses par cet ecran : MainMenu ne
+      // balaie que les MenuItem.
+      ScreenExtras.Clear();
+
       thumb?.Release();
       thumb = null;
       rows.Clear();
@@ -143,7 +147,7 @@ namespace TFModFortRiseArcher
 
       if (sources.Count == 0)
       {
-        Main.Add(new UIForgeBankHint(new Vector2(160f, 120f)));
+        ScreenExtras.Add(Main, new UIForgeBankHint(new Vector2(160f, 120f)));
         Main.MaxUICameraY = 0f;
         Main.ToStartSelected = null;
         return;
@@ -179,7 +183,7 @@ namespace TFModFortRiseArcher
 
       if (cells.Count == 0)
       {
-        Main.Add(new UIForgeEmptySheet(new Vector2(160f, 120f), source.Name));
+        ScreenExtras.Add(Main, new UIForgeEmptySheet(new Vector2(160f, 120f), source.Name));
         Main.MaxUICameraY = 0f;
         Main.ToStartSelected = null;
         return;
