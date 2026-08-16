@@ -8,12 +8,8 @@ Forge :
 
 Player profiles for TowerFall, on FortRise 5.
 
-> **The mod used to be called `Ebe1.Profiles`.** It is now `Archer`, after what it
-> configures. On first launch it **migrates by itself** from `Saves/Ebe1.Profiles` to
-> `Saves/Archer`: profiles, images, sounds, colour trials and forged archers. The old
-> files are copied, not moved - they stay untouched where they are, just in case.
->
-> Mods that query it now ask for `"Archer"`: `Power`, `Poto`, `Tournament`,
+
+> Mods that query it now ask for `"Archer"`: `Power`, `Tournament`,
 > `WinCounters` and `LoaderAI` have all been switched over and must be redeployed at the
 > same time.
 
