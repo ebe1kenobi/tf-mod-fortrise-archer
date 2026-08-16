@@ -1,5 +1,11 @@
 # Archer
 
+Profile :
+<img width="640" height="440" alt="archer_profile2" src="https://github.com/user-attachments/assets/60aaa519-5cb8-47a1-805e-0cbbb09b4aa4" />
+
+Forge :
+
+
 Player profiles for TowerFall, on FortRise 5.
 
 > **The mod used to be called `Ebe1.Profiles`.** It is now `Archer`, after what it
@@ -57,6 +63,10 @@ finds the previous round's profiles.
 
 The profile list opens from the `ARCHER` blade. `+ NEW PROFILE` asks for a name on the
 virtual keyboard; `Alt` on a row deletes the profile.
+
+
+<img width="237" height="264" alt="image" src="https://github.com/user-attachments/assets/1952e6fe-3f9c-4979-bb59-013ab54f10ce" />
+
 
 | Row | What it does |
 |---|---|
