@@ -186,9 +186,6 @@ Saves/Archer/images/*.png            your files
 ModFile/Content/images/*.png         the ones shipped with the mod
 ```
 
-`script/split-portraits.ps1` cuts the packed sheets of the Customize mod into individual
-files, ready for this pool.
-
 ## Sprite colours
 
 The mod does not tint the sprite: it **builds a recoloured texture** and substitutes it,
