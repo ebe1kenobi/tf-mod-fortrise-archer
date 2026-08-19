@@ -1,393 +1,341 @@
-# La forge d'archers
+# The archer forge
 
-Un joueur assemble son propre archer depuis le menu du jeu : il choisit un
-personnage source, corrige les poses qui ne lui plaisent pas, essaie le resultat
-immediatement, et l'exporte en mod quand il en est content.
+A player assembles their own archer from the game's menu: they pick images pose by pose,
+fix what they do not like, try the result immediately, and export it as a mod when happy.
 
-**Etat.** Ecrit en entier, pas encore compile ni essaye en jeu.
+This is the design document — the *why*. For the how-to, see the
+[README](README.md#making-an-archer--sheet-slice-compose-export).
 
-## Par ou l'on entre
+**Status.** Working and in use. Archers have been forged, tested hot, exported, and
+re-imported. What is still rough is listed at the end.
 
-`PROFILES` > `ARCHER FORGE`. Pas de lame au menu principal : les lames se suivent
-sans interstice et `QUIT` touche deja le bas de l'ecran, en inserer une seconde
-apres `PROFILES` obligerait a en deplacer trois.
+## The way in
 
-La fiche d'un archer tient en onze lignes :
+Main menu → `ARCHER` → `ARCHER FORGE`, at the top of the profile list.
 
-| Ligne | Ce qu'elle fait |
+There is no `FORGE` blade of its own on the main menu: the blades sit with no gap between
+them and `QUIT` already touches the bottom of the screen, so inserting a second one after
+`ARCHER` would mean moving three others.
+
+An archer's page:
+
+| Row | What it does |
 |---|---|
-| `NAME` | Nom court, sans espace. Il sert d'identifiant de sprite et de nom de dossier a l'export. |
-| `TOP NAME` / `BOTTOM NAME` | Les deux lignes du nom affiche en jeu. |
-| `SOURCE` | Choisit un personnage source et pose les seize poses d'un coup. |
-| `FRAMES` | Ouvre les seize emplacements un par un. `Alt` en vide un. |
-| `WINDOW X` / `WINDOW Y` | Deplace la fenetre de decoupe, d'un pixel a la fois, l'apercu sous les yeux. |
-| `BORROWED HUE` | Teinte de l'arc, du viseur, des ailes et des gemmes. |
-| `TEST IN GAME` | Enregistre l'archer a chaud. Il apparait a la selection sans redemarrage. |
-| `EXPORT AS MOD` | Ecrit un mod FortRise complet dans `Mods/`. Actif au prochain lancement. |
+| `NAME` | Short name, no spaces. It doubles as the sprite id and as the export folder name. |
+| `TOP NAME` / `BOTTOM NAME` | The two lines of the name shown in game. |
+| `FRAMES` | Opens the poses one by one. `Alt` empties one. |
+| `SIZE / CROP` | Size and cropping, applied to **every** image at once. |
+| `COLORS` | Recolouring trials. |
+| `WINDOW X` / `WINDOW Y` | Moves the cutting window one pixel at a time, preview in sight. |
+| `ALT COSTUME OF` | Makes this drawing the ALT costume of another one. |
+| `VOICE` | The sound set. |
+| `VICTORY MUSIC` | Track or dropped file played when this archer wins. |
+| `BORROWED HUE` | Hue of the bow, aimer, wings and gems. |
+| `TEST IN GAME` | Registers the archer hot. It shows up at select with no restart. |
+| `EXPORT AS MOD` | Writes a complete FortRise mod into `Mods/`. |
+| `SAVE` | Saves and returns. Back saves too. |
 
-`SOURCE` et `FRAMES` sont les deux facons d'assembler, et elles sont voisines
-exprès. Qui veut tout choisir a la main ne touche jamais a `SOURCE` ; qui veut
-aller vite ne descend jamais jusqu'a `FRAMES`. Aucun mode a declarer : les deux
-chemins mènent au meme dessin, et changer de source ne detruit pas les poses deja
-corrigees.
+### There is no `SOURCE` row any more
 
----
+It used to pick one sheet and pre-fill every pose at once. That worked because the
+Broforce sheets all share a layout — cell (0,0) is standing, (21,4) is the jump, (16,7)
+the corpse on the ground — and it worked **only** for them. On any other sheet it laid
+down nineteen images taken more or less at random, which then had to be undone one by
+one: longer than starting from nothing.
 
-## Ce qu'il faut pour faire un archer
+The sheet is now chosen where the images are chosen, on the `<< SHEET` row of the picker,
+and it applies to the pose being filled rather than to the whole archer.
 
-Releve sur `tf-mod-fortrise-archer-brones`, qui est le precedent complet et qui
-tourne. Un archer TowerFall n'est pas une image, c'est une vingtaine de planches.
+## What an archer is made of
 
-| Piece | Format | D'ou elle vient |
+Measured on `tf-mod-fortrise-archer-brones`, the hand-made precedent that runs. A TowerFall
+archer is not an image, it is a couple of dozen sheets.
+
+| Piece | Format | Where it comes from |
 |---|---|---|
-| Corps | 10 images de 24x24, accolees | **choisie** |
-| Corps rouge / bleu | idem | derivee par deplacement de teinte |
-| Cadavre | 6 images de 24x24 | **choisi** |
-| Cadavre rouge / bleu / flash | idem | derives |
-| Tete sans chapeau / couronne | 5 images de 10x10 | vides par defaut |
-| Arc + variantes d'equipe | 6 images de 12x10 | repris du jeu, teinte |
-| Viseur, ailes, gemmes | 30x10, 120x20, 40x20 et 160x40 | repris du jeu, teintes |
-| Portraits joined / notJoined | 60x120 | agrandissement de la pose debout |
-| Portraits win / lose | 50x50 | idem |
-| Statue | 20x20 | idem |
+| Body | 10 images of 24x24, side by side | **chosen** |
+| Red / blue body | same | derived by hue shift |
+| Corpse | 6 images of 24x24 | **chosen** |
+| Red / blue / flash corpse | same | derived |
+| Bare / crowned head | 5 images of 10x10 | empty by default |
+| Bow + team variants | 6 images of 12x10 | borrowed from the game, tinted |
+| Aimer, wings, gems | 30x10, 120x20, 40x20 and 160x40 | borrowed, tinted |
+| Joined / notJoined portraits | 60x120 | scaled up from the standing pose |
+| Win / lose portraits | 50x50 | same |
+| Statue | 20x20 | same |
 
-Seize images a choisir, tout le reste se deduit. C'est ce rapport qui rend la
-forge utilisable : on ne demande pas au joueur de dessiner un buste de 60x120.
+**Sixteen images to choose** — ten for the body, six for the corpse — and everything else
+is derived. That ratio is what makes the forge usable: nobody is asked to draw a 60x120
+bust. The full slot table holds 37 entries once the optional hat, head states and crown
+are counted.
 
-## Ce qui rend le choix supportable
+## The three hat states
 
-Les planches Broforce ont **toutes la meme mise en page**. Verifie sur huit
-personnages : la case (0,0) donne la pose debout, (21,4) le saut, (16,7) le
-cadavre au sol, et ainsi de suite pour les seize. Les coordonnees codees en dur
-dans `build-sprites.ps1` ne valaient donc pas que pour Indianna Brones - elles
-valent pour la planche entiere du jeu.
+The game shows an archer three ways: bare-headed, hatted, crowned. It is the **head** that
+changes, never the body — **except during a slide**, where the head is hidden and the body
+must therefore carry the headgear itself. Hence three slide images, and three head sheets.
 
-La forge s'en sert : choisir une planche source pre-remplit les seize poses d'un
-coup. Le joueur n'ouvre le detail que pour ce qui cloche - le `dodge` de BROBOCOP
-est vide, par exemple, et il faut lui en trouver un autre.
+The forge **derives** them rather than making you redraw them:
 
-Les deux facons de faire coexistent, et c'est la meme liste dans les deux cas :
-
-- **Par personnage** : une planche source, seize poses posees, on corrige.
-- **A la main** : aucune source, chaque pose se choisit dans le vivier.
-
-### Les trois etats de couvre-chef
-
-Le jeu montre un archer de trois facons : tete nue, coiffe, couronne. C'est la tete
-qui change, jamais le corps - **sauf pendant la glissade**, ou la tete est cachee et
-ou le corps doit donc porter le couvre-chef lui-meme. D'ou trois images de glissade,
-et trois planches de tete.
-
-La forge les DEDUIT plutot que de les faire redessiner :
-
-| A fournir | Ce qu'on en tire |
+| What you supply | What is made of it |
 |---|---|
-| Les cinq images de tete nue | `HeadNoHat` |
-| `CHAPEAU` (celui qui s'envole deja) | `HeadNormal` = tete nue + chapeau |
-| `COURONNE`, une image | `HeadCrown` = tete nue + couronne |
-| `GLISSADE` | `GLISSADE CHAPEAU` et `GLISSADE COURONNE`, ornement pose seulement si la tete est cachee |
+| The five bare-head images | `HeadNoHat` |
+| `HAT` (the one that already flies off) | `HeadNormal` = bare head + hat |
+| `CROWN`, one image | `HeadCrown` = bare head + crown |
+| `SLIDE` | slide-with-hat and slide-with-crown, ornament placed only when the head is hidden |
 
-Les emplacements `TETE COIFFEE` et `TETE COURONNEE` existent quand meme, pour
-reprendre la main : une casquette qui change la silhouette, un archer repris d'un mod
-qui fournit ses trois planches. Une image choisie l'emporte toujours sur le deduit.
+The hatted-head and crowned-head slots still exist, to take back control: a cap that
+changes the silhouette, or an archer taken from a mod that ships all three sheets. A chosen
+image always wins over a derived one.
 
-Le cas qui vaut le detour : **un dessin sans tete du tout, mais avec un chapeau.**
-L'etat coiffe vaut alors le chapeau SEUL, et l'etat nu reste vide. Un personnage qui
-porte sa tete dans son corps - tout ce qui sort d'une planche Broforce - ne peut pas
-perdre un chapeau dessine avec lui ; sorti en sprite de tete, il s'envole. C'est le
-seul effet de jeu des archers d'origine qui manquait encore, et il ne coute qu'une
-image.
+The case worth the detour: **a drawing with no head at all, but with a hat.** The hatted
+state is then the hat *alone*, and the bare state stays empty. A character carrying its
+head inside its body — anything out of a Broforce sheet — cannot lose a hat drawn with it;
+pulled out as a head sprite, it flies off. That was the last gameplay effect of the game's
+archers still missing, and it costs one image.
 
-L'ornement se cale par son propre decalage de calque, comme n'importe quelle image.
+All three sheets are **team-tinted** like the body, by the same hue shift. Without that, an
+archer with a separate head kept a green head on a red body — and the hat with it, since it
+is placed on the head. The `BLUE HAT` and `RED HAT` slots stay useful for the hat that
+*flies off*, which is a separate image and not a piece of the character.
 
-Les trois planches sont **teintees par equipe** comme le corps, par le meme
-deplacement de teinte. Sans cela un archer a tete separee gardait sa tete verte sur
-un corps rouge - et le chapeau avec, puisqu'il y est pose. Les emplacements
-`CHAPEAU BLEU` et `CHAPEAU ROUGE` restent utiles au chapeau qui S'ENVOLE, qui est une
-image a part et non un morceau du personnage.
+## The head that follows the body
 
-### La tete qui suit le corps
+The game hooks the head at a height **per body frame**: on the green archer, 19 standing,
+20 on the first running frame, 15 ducking. That is what makes a head live instead of float.
 
-Le jeu accroche la tete a une hauteur **par image du corps** : chez l'archer vert 19
-debout, 20 sur la premiere image de course, 15 accroupi. C'est ce qui fait qu'une
-tete vit au lieu de flotter.
+`HEAD Y`, on the layers screen of a body pose, sets that gap. Import reads it off a
+reworked archer; this row is the only way to give it to an archer drawn here.
 
-`TETE Y`, dans l'ecran des calques d'une pose du corps, regle cet ecart. L'import le
-releve tout seul sur un archer repris ; cette ligne est le seul moyen de le donner a
-un archer dessine ici.
+The direction is the forge's — right moves the character down — while the stored value is
+an **anchor** offset, whose sign is the opposite. The flip happens once, in
+`ForgeSlots.HeadYOrigins`, and nowhere else.
 
-Le sens est celui de la forge - a droite, le personnage descend - alors que la valeur
-enregistree est un ecart d'ANCRE, dont le sens est l'inverse. Le retournement a lieu
-une fois, dans `ForgeSlots.HeadYOrigins`, et nulle part ailleurs.
+## What the forge still does not represent
 
-### Ce que la forge ne represente toujours pas
+Measured on the green archer, the model of the genre:
 
-Releve sur l'archer vert, qui est le modele du genre :
-
-| Planche | Images | Citees | Ce que la forge en prend |
+| Sheet | Images | Cited | What the forge takes |
 |---|---|---|---|
-| Corps | 48 | 35 | 12 |
-| Tete x3 etats | 24 chacune | 17 | 5 chacune |
+| Body | 48 | 35 | 12 |
+| Head x3 states | 24 each | 17 | 5 each |
 
-- **La glissade est une animation de huit images** chez les archers du jeu ; la forge
-  n'en pose qu'une, tenue le temps de la glissade.
-- **La tete a dix-sept images** : les cinq de base, plus des variantes de chute - qui
-  alternent sur deux images, la tete ballotte - et de saut. Les treize animations de
-  la forge pointent toutes sur ses cinq images.
+- **The slide is an eight-frame animation** on the game's archers; the forge lays down one,
+  held for the length of the slide.
+- **The head has seventeen images**: the five basics, plus fall variants — alternating over
+  two frames, the head lolls — and jump variants. The forge's thirteen animations all point
+  at its five images.
 
-Rien de tout cela n'empeche un archer de fonctionner : on perd du mouvement, pas des
-poses.
+None of this stops an archer working: what is lost is movement, not poses.
 
-### Retoucher les images : taille et rognage
+## Retouching images: size and cropping
 
-`TAILLE / ROGNAGE` sur la fiche regle **toutes les images d'un coup** ; la meme ligne
-dans l'ecran des calques ne regle que **l'image courante**. C'est le meme ecran :
-ce sont les memes reglages, sur un nombre different d'images.
+`SIZE / CROP` on the page sets **every image at once**; the same row on the layers screen
+sets only **the current image**. It is the same screen — the same settings, on a different
+number of images.
 
-| Ligne | Ce qu'elle fait |
+| Row | What it does |
 |---|---|
-| `TAILLE` | Pourcentage de la taille du fichier, par pas de 5. |
-| `ROGNER GAUCHE/DROITE/HAUT/BAS` | Pixels retires de chaque bord, comptes sur le fichier. |
-| `MIROIR H` / `MIROIR V` | Retourne l'image dans son cadre, sans le deplacer. |
-| `ROTATION` | Autour du centre de l'image, par crans de 15 degres. |
-| `DETOURER` | Rogne chaque image sur ses pixels opaques - image par image, chacune ayant son propre vide autour d'elle. |
-| `REINITIALISER` | Rend les images telles qu'elles sont dans le vivier. |
+| `SIZE` | Percentage of the file's size, in steps of 5. |
+| `CROP LEFT/RIGHT/TOP/BOTTOM` | Pixels removed from each edge, counted on the file. |
+| `FLIP H` / `FLIP V` | Flips the image inside its frame, without moving it. |
+| `ROTATION` | Around the image centre, in steps of 15 degrees. |
+| `TRIM` | Crops each image to its opaque pixels — image by image, each having its own empty margin. |
+| `RESET` | Puts the images back the way they are in the pool. |
 
-Quatre choses a savoir, et aucune ne se devine :
+Four things to know, and none of them is guessable:
 
-- **Rien n'est ecrit dans le vivier.** Une retouche est un reglage du dessin : elle
-  se defait, et la meme image servie a deux archers peut y etre reglee autrement.
-- **La taille est absolue**, en pourcentage du fichier. Reposer 40% deux fois donne
-  la meme image ; un reglage relatif reduirait a chaque passage.
-- **On reduit autour de l'ANCRE**, pas du coin de l'image. L'ancre est le point que
-  le jeu pose sur la position du personnage - les pieds au sol. Reduire depuis le
-  coin ferait flotter en l'air tout ce qu'on rapetisse.
-- **Le rognage ne deplace pas ce qui reste** : il compense de lui-meme le decalage
-  qu'il provoque, sinon chaque bord retire demanderait un recalage.
+- **Nothing is written to the pool.** A retouch is a setting on the drawing: it can be
+  undone, and the same image served to two archers can be set differently in each.
+- **Size is absolute**, as a percentage of the file. Setting 40% twice gives the same
+  image; a relative setting would shrink on every pass.
+- **Shrinking happens around the ANCHOR**, not the image corner. The anchor is the point
+  the game puts on the character's position — the feet on the ground. Shrinking from the
+  corner would leave everything you shrink floating in the air.
+- **Cropping does not move what is left**: it compensates for the shift it causes, or every
+  removed edge would need a re-align.
 
-Le miroir horizontal merite un mot : ce n'est pas un effet, c'est une reprise. Les
-archers du jeu sont dessines tournes vers la DROITE, arc devant eux, et c'est le jeu
-qui retourne l'image pour l'autre sens. Une planche prise ailleurs et dessinee vers
-la gauche donne donc un personnage qui court a reculons - sur toutes les images a la
-fois, cette ligne la remet d'aplomb.
+The horizontal flip deserves a word: it is not an effect, it is a rescue. The game's
+archers are drawn facing **right**, bow in front, and it is the game that flips them for
+the other direction. A sheet taken elsewhere and drawn facing left therefore gives a
+character running backwards — on every image at once, and this row puts it straight.
 
-La rotation tourne autour du centre de l'image, le centre restant en place : le cadre
-s'agrandit de ce qu'il faut pour que rien ne sorte, et le decalage suit tout seul.
-**Les quarts de tour sont exacts** - une transposition, pas un echantillonnage :
-quatre fois 90 degres rendent l'image d'origine au pixel pres, et le compte de pixels
-opaques ne bouge pas. Les autres angles perdent quelques pixels au passage - 3 sur 156
-a 45 degres sur la pose debout de Brones - ce qui reste utilisable pour incliner un
-bras ou coucher un cadavre, mais ne doit pas servir a redresser une planche.
+Rotation turns around the image centre, the centre staying put: the frame grows by
+whatever it takes for nothing to fall out, and the offset follows on its own. **Quarter
+turns are exact** — a transposition, not a resampling: four times 90 degrees gives the
+original back pixel for pixel, and the opaque pixel count does not move. Other angles lose
+a few pixels on the way — 3 out of 156 at 45 degrees on Brones' standing pose — which is
+fine for tilting an arm or laying a corpse down, but must not be used to straighten a
+sheet.
 
-Tout se fait au plus proche voisin, sans interpolation - un sprite a bords francs
-doit le rester. Une reduction mange donc des colonnes entieres, et une reduction
-forte peut poser les pieds un pixel trop haut ; les facteurs ronds - une moitie, un
-quart - sont les plus surs, et `WINDOW Y` rattrape le reste.
+Everything is nearest-neighbour, with no interpolation: a sprite with hard edges must keep
+them. Shrinking therefore eats whole columns, and a strong reduction can put the feet a
+pixel too high; round factors — a half, a quarter — are the safest, and `WINDOW Y` catches
+the rest.
 
-### Le cadre orange, et les apercus a taille reelle
+## The orange frame, and previews at real size
 
-Les apercus sont a la **taille reelle** du sprite tel qu'il sera en jeu, du premier
-ecran au dernier. Un apercu agrandi flatte toujours, et l'on ne decouvre qu'apres
-l'export que le personnage fait deux fois la taille d'un archer. La gachette gauche
-fait defiler 1x, 2x, 4x, 8x pour examiner un detail ; le reglage est commun a tous
-les ecrans.
+Previews are at the sprite's **real size** as it will be in game, from the first screen to
+the last. An enlarged preview always flatters, and you would only discover after export
+that the character is twice the size of an archer. The left trigger cycles 1x, 2x, 4x, 8x
+to examine a detail; the setting is shared across every screen.
 
-Le rectangle orange ne decoupe plus rien - le cadre reel se mesure sur les images
-choisies, voir `ForgeCompose.FrameOf`. Il montre desormais **la place que tiendrait
-un archer du jeu** : 12x20, ancre au bas et deux pixels a droite du centre, comme le
-vert et le jaune. Cale sur la meme ancre que la pose, pieds au sol - deux rectangles
-de tailles differentes ne se comparent que s'ils reposent au meme endroit.
+The orange rectangle no longer cuts anything — the real frame is measured on the chosen
+images, see `ForgeCompose.FrameOf`. It now shows **the room a game archer would take**:
+12x20, anchored at the bottom and two pixels right of centre, like the green and yellow
+ones. Aligned on the same anchor as the pose, feet on the ground — two rectangles of
+different sizes can only be compared if they rest in the same place.
 
-La question qu'il repond est la seule qui compte devant une image reprise ailleurs :
-de combien ce personnage depasse-t-il un archer d'origine ?
+It answers the only question that matters in front of an image taken from elsewhere: by how
+much does this character overflow an original archer?
 
-## Le vivier
+## The pool
 
-`script/slice_sheets.py` decoupe les planches en images individuelles, un
-repertoire par planche, avec un `index.json` decrivant la grille. 333 planches,
-29 714 images.
+**One directory per sheet, one PNG per pose, and nothing else.**
 
-La forge lit ces repertoires tels quels. Elle n'a besoin de rien d'autre :
-`index.json` porte la taille des cases, la grille et le cadre du dessin dans sa
-case, ce qui suffit a afficher, a caler et a recadrer.
+There used to be an `index.json` per sheet describing the grid, and cells were designated
+by a row/column pair. That pair was a detour: it existed only to rebuild a file name, and
+it forced every sheet to declare its grid. Two sources of truth for one thing — the file
+and the index — which drifted apart as soon as a slicing job was re-run. The file name is
+enough, and it cannot fall out of step with itself. The pool is read by listing a
+directory.
 
-Le vivier vit dans l'espace de sauvegarde du mod, a cote des profils :
+`script/slice_sheets.ps1` fills it — same settings and same file names as
+`slice_sheets.py`, about two and a half times faster, and nothing to install: the pixel
+work goes to a C# class compiled on the fly, and System.Drawing ships with Windows. Any
+PNG dropped in by hand does just as well.
+
+Files whose name starts with an **underscore** are ignored: that is what keeps the contact
+sheet out without preventing it from existing.
+
+The pool lives in the mod's save space, next to the profiles:
 
 ```
-FortRise/Saves/Profiles/sprites/<planche>/rXXcYY.png
-FortRise/Saves/Profiles/sprites/<planche>/index.json
+FortRise/Saves/Archer/sprites/<sheet>/<pose>.png
 ```
 
-Un `slice_sheets.py --out` pointant la suffit a l'alimenter. Le chemin reste
-reglable pour qui veut travailler depuis son depot sans recopier 30 000 fichiers.
+A `sprites.path` file redirects it elsewhere — thirty thousand files are not copied afresh
+for every attempt, and one can work straight from a repository.
 
-Sur les 333 planches, **140 peuvent servir de source** : cases de 32x32 et grille
-assez grande pour que les seize poses existent. Les autres restent choisissables
-case par case, mais ne pre-remplissent pas.
+It is re-read **every time you enter the forge**: a slicing job re-run while the game is up
+is seen without restarting.
 
-### Le vivier doit etre decoupe avec `--keep-duplicates`
+### Slice with duplicates kept
 
-`slice_sheets.py` n'ecrit qu'une fois deux cases rigoureusement identiques. C'est
-raisonnable pour ranger des images et faux pour la forge : la case ecartee n'a pas
-de fichier, la forge la croit vide, et l'emplacement se retrouve comble par la pose
-debout. **28 poses sur 16 planches** sont dans ce cas - `mookWarlock_anim` et
-`TankBroTank_Gun_Anim` y perdent leurs deuxieme et troisieme images de course, et
-se mettent donc a boiter sans que rien n'ait signale d'erreur.
+The slicers write two rigorously identical cells only once. That is sensible for filing
+images and wrong for the forge: the discarded cell has no file, the forge believes the pose
+is empty, and the slot ends up filled by the standing pose. **28 poses across 16 sheets**
+are in that case — `mookWarlock_anim` and `TankBroTank_Gun_Anim` lose their second and
+third running frames, and start limping without anything reporting an error.
 
-`ForgeBank.Duplicates` compte ce que le decoupage a ecarte, pour que l'ecran puisse
-le dire au lieu de laisser chercher.
+Pass `-KeepDuplicates`. `ForgeBank.Duplicates` counts what the slicing discarded, so the
+screen can say so instead of leaving you to hunt.
 
-### Ce qui reste mal decoupe
+### What is still badly sliced
 
-Une trentaine de planches sont mal decoupees - celles dont les dessins se touchent,
-ou la deduction remonte a une case absurde. `mookbig_anim` sort en cases de 128 la
-ou la vraie case fait 32. Elles ne passent pas le filtre des sources et ne genent
-donc personne ; les corriger reste a faire, sans urgence.
-
----
-
-## Ce que la forge n'exploite pas encore
-
-Un archer du jeu porte bien plus d'images que les seize d'ici. Releve sur
-`Vigilante Thief`, qui est le Green d'origine : sa planche de corps fait 144x80 en
-images de 12x20, soit **12 colonnes sur 4 rangees - 48 images**. La planche n'est
-donc pas une bande mais une grille, et rien n'empeche la forge d'en faire autant.
-
-| Animation | Le jeu | La forge |
-|---|---|---|
-| `stand` | 1 | 1 |
-| `run` | 2 images | **3** |
-| `jump` | 3 images | 1 |
-| `fall` / `glide` | 2 images en boucle | 1 |
-| `slide` | 8 images, **fois trois etats de coiffe** | 1, repetee |
-| tete | 24 images : idle, lookUp, lookDown, lookBack, chacun en version sol, chute et saut | vide |
-
-La matiere existe dans les planches Broforce : la rangee 1 porte une course de dix
-images, la rangee 4 une chute et une roulade, la rangee 3 une escalade complete. Ce
-qui manque n'est pas le dessin, c'est la table de coordonnees, qui ne connait
-aujourd'hui qu'une image par animation.
-
-Autres proprietes du sprite de corps, toutes facultatives sauf mention :
-
-- `HeadYOrigins` - **obligatoire**, et le piege le plus vicieux du format. Player le
-  lit sans verifier qu'il existe, puis l'indexe par l'image courante du corps **sans
-  borne** - son voisin `HeadXOrigins` est garde, pas lui. Un tableau plus court que
-  la planche fait tomber le jeu pendant le rendu, en plein match, au moment ou une
-  animation atteint l'image en trop. `ForgeSlots.HeadYOrigins()` le calcule donc
-  depuis la liste des poses, pour qu'il ne puisse pas prendre du retard sur elle.
-- `RedTexture` / `BlueTexture` - lues **sans garde** en mode par equipes. Un corps
-  qui ne les declare pas y tombe.
-- `SlideHead` - vaut `True` par defaut. La forge le met a `False` : la tete est
-  dessinee dans le corps, en poser une seconde pendant la glissade d'esquive serait
-  absurde. C'est ce que font `Vigilante Thief` et `Prancing Puppet`.
-- `HideBow` - retire l'arc. Pas employe, mais c'est sans doute ce qu'on veut pour un
-  personnage qui porte un fusil.
-- `BowXOffsets` / `BowYOffsets` - deplacent l'arc image par image.
-- `Hat` dans `archerData.xml` - le chapeau qui s'envole quand on est touche. La
-  forge ne le declare pas, d'ou `StartNoHat`.
+Around thirty sheets — those whose drawings touch, or where the deduction lands on an
+absurd cell. `mookbig_anim` comes out in 128-pixel cells where the real one is 32. Nothing
+depends on them, so they bother nobody; fixing them is still to do, without urgency.
 
 ## Architecture
 
-Le mod a deja tout ce qu'il faut : `SpriteRecolor` fabrique des textures
-autonomes en memoire, `UIProfileImagePicker` parcourt un vivier avec apercu,
-`UISpritePreview` anime un sprite dans le menu. La forge reprend ces trois
-choses.
-
 ### Core
 
-| Fichier | Role |
+| File | Role |
 |---|---|
-| `ForgeSlots.cs` | Les seize emplacements : nom, planche de destination, index dans la planche, taille d'image. Source unique de verite, calquee sur le `spriteData.xml` de Brones. |
-| `ForgeLayout.cs` | La table des coordonnees canoniques Broforce, pose par pose. C'est elle qui pre-remplit. |
-| `ForgeBank.cs` | Le vivier : enumere les repertoires, lit les `index.json`, charge les apercus a la demande et les libere. |
-| `ForgeDesign.cs` | L'archer en cours : noms, couleurs, fenetre de decoupe, et une reference d'image par emplacement. |
-| `ForgeStorage.cs` | Lecture et ecriture des archers forges, dans un fichier a part de celui des profils. |
-| `ForgeBuild.cs` | L'assemblage : construit les `Texture2D` accolees a partir des images choisies, plus les variantes rouge, bleue et flash. |
-| `ForgeRegister.cs` | L'enregistrement a chaud dans FortRise. |
-| `ForgeExport.cs` | L'ecriture d'un mod autonome sur le disque. |
-| `ForgeImport.cs` | Le chemin inverse : reprend un archer installe, decoupe ses planches dans le vivier et rend un dessin qui les designe. |
-| `ForgePixels.cs` | Les retouches d'une image : rogner ses bords, changer sa taille, relever ses marges transparentes. |
+| `ForgeSlots.cs` | The slots: name, destination sheet, index in the sheet, image size. Single source of truth, modelled on Brones' `spriteData.xml`. |
+| `ForgeBank.cs` | The pool: enumerates directories, loads previews on demand and releases them. |
+| `ForgeCell.cs` | One image of the pool, designated by its file name. |
+| `ForgeDesign.cs` | The archer being made: names, colours, cutting window, and a layer stack per slot. |
+| `ForgeCompose.cs` | Assembles one pose: stacks its layers, applies crop, flip, rotation and scale. |
+| `ForgeBuild.cs` | The full assembly: side-by-side `Texture2D` sheets, plus red, blue and flash variants. |
+| `ForgeStorage.cs` | Reads and writes forged archers, in a file separate from the profiles. |
+| `ForgeRegister.cs` | Hot registration into FortRise. |
+| `ForgeParticles.cs` | Lengthens the game's per-archer particle arrays. |
+| `ForgeStats.cs` | Same, for the statistics counters. |
+| `ForgeVoice.cs` / `ForgeMusic.cs` | Sound set and victory music. |
+| `ForgeExport.cs` | Writes a standalone mod to disk. |
+| `ForgeImport.cs` | The reverse path: takes an installed archer, slices its sheets into the pool, and returns a drawing that points at them. |
+| `ForgeBorrowed.cs` | The pieces borrowed from the game — bow, aimer, wings, gems — and their tinting. |
+| `ForgePixels.cs` | One image's retouches: crop, resize, read transparent margins. |
+| `ForgeZoom.cs` | The preview zoom level, shared by every screen. |
 
 ### UI
 
-| Ecran | Ce qu'il fait |
+| Screen | What it does |
 |---|---|
-| `UIForgeList` | La liste des archers forges. `+ NEW ARCHER`, `IMPORT ARCHER`, `Alt` pour supprimer. |
-| `UIForgeImport` | Les archers installes qu'on peut reprendre, un par ligne, avec le mod d'ou ils viennent. |
-| `UIForgeAdjust` | La taille et le rognage des images : toutes a la fois depuis la fiche, une seule depuis les calques. |
-| `UIForgeEdit` | La fiche : `NAME0`, `NAME1`, `COLORS`, `SOURCE`, `FRAMES`, `TEST`, `EXPORT`. |
-| `UIForgeSource` | Le choix de la planche source, avec apercu de la pose debout. |
-| `UIForgeFrames` | Les seize emplacements, vignette a cote de chacun. Un emplacement vide se voit. |
-| `UIForgeFramePicker` | Le choix d'une image pour un emplacement : planche, puis case, avec apercu. |
-| `UIForgePreview` | Le rendu anime du corps assemble - marche, saut, esquive - pendant qu'on choisit. |
+| `UIForgeList` | The list of forged archers. `+ NEW ARCHER`, `IMPORT ARCHER`, `Alt` to delete. |
+| `UIForgeEdit` | The page: names, `FRAMES`, `SIZE / CROP`, `COLORS`, window, ALT, voice, music, hue, test, export. |
+| `UIForgeImport` | Installed archers that can be taken over, one per row, with the mod they come from. |
+| `UIForgeFrames` | The slots, with a thumbnail beside each. An empty slot shows. |
+| `UIForgeFramePicker` | Choosing an image for a slot: `<< SHEET` switches sheet, Confirm replaces, `Alt` stacks. |
+| `UIForgeLayers` | A pose's layer stack: order, per-image and per-sheet offsets, `HEAD Y`, removal. |
+| `UIForgeAdjust` | Size and cropping: every image from the page, one image from the layers. |
+| `UIForgePreview` | The animated render of the assembled body — walk, jump, dodge — while choosing. |
+| `UIForgeVoice` / `UIForgeVoicePicker` | The sound set, and picking a file for one event. |
+| `UIForgePanel` | The shared frame those screens are drawn in. |
 
-Une lame `FORGE` s'ajoute au menu principal a cote de `PROFILES`, par le meme
-point d'accroche que `MyMainMenu` emploie deja.
+## Hot registration
 
----
+FortRise allows it. `RegistryQueue.AddOrInvoke` calls the invoker without waiting once
+`loadState == Ready`, and `IModSubtextures.RegisterTexture` accepts a `Func<Subtexture>` —
+so a texture built in memory, exactly what `SpriteRecolor` already makes.
 
-## L'enregistrement a chaud
+The order is forced by the dependencies:
 
-FortRise l'autorise. `RegistryQueue.AddOrInvoke` appelle l'invoker sans attendre
-des lors que `loadState == Ready`, et `IModSubtextures.RegisterTexture` accepte
-une `Func<Subtexture>` - donc une texture construite en memoire, exactement ce que
-`SpriteRecolor` fabrique deja.
+1. `RegisterTexture` for each assembled sheet.
+2. `RegisterSprite<string>` for the body, the heads, the bow.
+3. `RegisterCorpseSprite<string>` for the corpse.
+4. `RegisterMenuSprite<string>` for the rollcall gem.
+5. `RegisterArcher` with the `ArcherConfiguration` that ties them together.
 
-L'ordre est impose par les dependances :
+### Testing the same archer again
 
-1. `RegisterTexture` pour chaque planche assemblee.
-2. `RegisterSprite<string>` pour le corps, les tetes, l'arc.
-3. `RegisterCorpseSprite<string>` pour le cadavre.
-4. `RegisterMenuSprite<string>` pour la gemme du rollcall.
-5. `RegisterArcher` avec l'`ArcherConfiguration` qui les rassemble.
+`TEST IN GAME` can be called as many times as you like. The archer is not re-registered —
+FortRise cannot remove one, and a second under the same name would leave two entries, one
+of them dead — so instead **what the first one shows is replaced**.
 
-### Reessayer le meme archer
+That is possible because nothing is frozen in an `ArcherData`: its sprites are designated
+by id, resolved when the player appears, and its images by the object itself.
+`ForgeRegister.Apply` therefore redoes the same assignments `ModArchers.Invoke` made on the
+first attempt, on the structure already in place. The archer's index does not move, so
+nothing shifts.
 
-`TEST IN GAME` se rappelle autant de fois qu'on veut. On ne reenregistre pas
-l'archer - FortRise ne sait pas en retirer un, et un second sous le meme nom
-laisserait deux entrees dont une morte : on **remplace ce que la premiere montre**.
+Two consequences to know:
 
-C'est possible parce que rien n'est fige dans un `ArcherData` : ses sprites y sont
-designes par un identifiant, resolu a l'apparition du joueur, et ses images par
-l'objet lui-meme. `ForgeRegister.Apply` refait donc les memes affectations que
-`ModArchers.Invoke` au premier essai, sur la structure deja en place. L'index de
-l'archer ne bouge pas, donc rien ne se decale.
+- A player already on the field keeps the sheets they were born with. Restart the match,
+  not the game.
+- Whatever was registered in the meantime — textures, sprites, sounds — stays in the
+  registries. They cannot be taken out, and it is a few sheets per attempt in a session
+  whose whole purpose is attempts.
 
-Deux consequences a connaitre :
+### The particle trap
 
-- Un joueur deja en piste garde les planches avec lesquelles il est ne. Il faut
-  relancer la partie, pas le jeu.
-- Ce qui a ete enregistre entre-temps - textures, sprites, sons - reste dans les
-  registres. On ne peut pas les en retirer, et ce sont quelques planches par essai
-  dans une session ou l'on essaie justement.
+`Particles.Load()` builds six arrays sized on the archer count of the moment: `Dash`,
+`HyperJump`, `LaserArrowGlow`, `LaserArrowTrail`, `PlayerDust`, `PlayerFeathers`. An archer
+added afterwards carries an index outside those arrays, and the game falls over **on the
+first dodge**, not at select — which makes it an easy failure to miss in testing.
 
-### Le piege des particules
+The forge therefore lengthens them itself after each registration, copying the existing type
+and giving it the new archer's colours. `ProfileParticles` already knows how to copy a
+`ParticleType` and shift its hues; it is the same gesture. `ForgeStats` does the same for
+the statistics counters, which fail at the end of the match rather than on a dodge.
 
-`Particles.Load()` construit six tableaux dimensionnes sur le nombre d'archers du
-moment : `Dash`, `HyperJump`, `LaserArrowGlow`, `LaserArrowTrail`, `PlayerDust`,
-`PlayerFeathers`. Un archer ajoute apres coup porte un index qui sort de ces
-tableaux, et le jeu tombe **a la premiere esquive**, pas a la selection - ce qui
-en fait une panne facile a manquer en test.
+### What stays imperfect when hot
 
-La forge les rallonge donc elle-meme apres chaque enregistrement, en copiant le
-type existant et en lui posant les couleurs du nouvel archer. `ProfileParticles`
-sait deja copier un `ParticleType` et decaler ses teintes ; c'est le meme geste.
+The archer count changes under an interface that may already have read it. FortRise's
+blacklist and the rollcall lock both compare against `ArcherData.Archers.Length`. The risk
+is low and clears by leaving the menu — but export exists for anyone who wants a permanent
+archer: a mod written to disk goes through the normal loading path, the one Brones already
+validates.
 
-### Ce qui restera imparfait a chaud
+## Export
 
-Le nombre d'archers change sous une interface qui l'a peut-etre deja lu. La liste
-noire de FortRise et le verrou du rollcall comparent a `ArcherData.Archers.Length`.
-Le risque est faible et se corrige en ressortant du menu, mais l'export existe
-pour ceux qui veulent un archer definitif : un mod ecrit sur le disque passe par
-le chemin de chargement normal, celui que Brones valide deja.
-
-## L'export
-
-`EXPORT` ecrit un mod complet dans `FortRise/Mods/`, dans la forme exacte du mod
-Brones :
+`EXPORT AS MOD` writes a complete mod into `FortRise/Mods/Ebe1.Forge.<name>/`, in exactly
+the shape of the Brones mod:
 
 ```
-Ebe1.Forge.<nom>/
+Ebe1.Forge.<name>/
   meta.json
   Content/Atlas/GameData/archerData.xml
   Content/Atlas/SpriteData/spriteData.xml
@@ -396,130 +344,117 @@ Ebe1.Forge.<nom>/
   Content/Atlas/sprites/...
 ```
 
-Deux regles apprises a la dure sur Brones, et qui valent pour le generateur :
+Two rules learned the hard way on Brones, which the generator inherits:
 
-- Le cadavre va dans `corpseSpriteData.xml` et nulle part ailleurs. Le chargeur
-  range chaque entree selon le fichier qui la contient ; declare dans
-  `spriteData.xml`, il est introuvable et le jeu tombe a la premiere mort.
-- La gemme du rollcall est un `sprite_string` de `menuSpriteData.xml`, lue par
-  `ArcherPortrait.InitGem`. Declaree en `sprite_int`, elle est introuvable de la.
+- The corpse goes in `corpseSpriteData.xml` and nowhere else. The loader files each entry
+  by the file that contains it; declared in `spriteData.xml`, it cannot be found and the
+  game falls over on the first death.
+- The rollcall gem is a `sprite_string` in `menuSpriteData.xml`, read by
+  `ArcherPortrait.InitGem`. Declared as a `sprite_int`, it cannot be found from there.
 
----
+**The ALT costume is not exported yet.** It would write an `<AltArcher>` naming sheets absent
+from the mod, which would bring loading down. Both or neither — so for now, neither.
 
-## L'import
+## Import
 
-`IMPORT ARCHER`, en tete de la liste, reprend un archer deja installe : le sien,
-exporte puis essaye en jeu, ou celui de quelqu'un d'autre.
+`IMPORT ARCHER`, at the top of the list, takes over an already-installed archer: your own,
+exported and then tried in game, or somebody else's.
 
-Rien n'est demande a son auteur, parce que tout ce qu'il faut est deja dans ce que
-le JEU exige de lui :
+Nothing is asked of its author, because everything needed is already in what the **game**
+requires of them:
 
-| Fichier du mod | Ce qu'on y lit |
+| Mod file | What is read from it |
 |---|---|
-| `GameData/archerData.xml` | Ce qu'est un archer : son nom affiche, ses couleurs, et quels sprites sont son corps et son cadavre. |
-| `SpriteData/*.xml` | Comment ces planches se decoupent - taille d'une image, ancre - et quelle image joue quelle animation. |
+| `GameData/archerData.xml` | What an archer is: displayed name, colours, and which sprites are its body and corpse. |
+| `SpriteData/*.xml` | How those sheets are cut — image size, anchor — and which image plays which animation. |
 
-Trois choses valent d'etre dites, parce qu'aucune ne se devine :
+Three things worth saying, because none of them is guessable:
 
-- **On part d'`archerData.xml`, pas des PNG.** Chercher des images sous
-  `sprites/player` retrouve les memes fichiers, mais sous le nom du sprite -
-  `GCBody` au lieu de `GreenClone` - et sans savoir lequel des huit fichiers du
-  repertoire est le personnage. Tout element dont le nom finit par `Archer` en est
-  un : `Archer`, `AltArcher` pour le costume, `SecretArcher` pour celui qu'on
-  debloque.
-- **Les poses se retrouvent par le NOM des animations, pas par le rang des
-  images.** Les rangs ne sont pas les memes partout : chez les archers du jeu
-  l'image 3 est le rebord, chez ceux que la forge exporte c'est la troisieme image
-  de course. Le nom, lui, est le meme des deux cotes - c'est le jeu qui le cherche.
-- **Une planche est une grille, pas une bande.** L'archer vert range ses huit
-  images de glissade sur sa troisieme rangee ; les chercher sur une seule ligne en
-  perdrait les trois quarts.
+- **Start from `archerData.xml`, not from the PNGs.** Looking for images under
+  `sprites/player` finds the same files, but under the sprite's name — `GCBody` instead of
+  `GreenClone` — and with no way to know which of the directory's eight files is the
+  character. Any element whose name ends in `Archer` is one: `Archer`, `AltArcher` for the
+  costume, `SecretArcher` for the unlockable.
+- **Poses are found by animation NAME, not by image rank.** Ranks are not the same
+  everywhere: on the game's archers image 3 is the ledge, on the ones the forge exports it
+  is the third running frame. The name is the same on both sides — it is what the game
+  looks up.
+- **A sheet is a grid, not a strip.** The green archer keeps its eight slide images on its
+  third row; looking on a single line would lose three quarters of them.
 
-L'ancre lue devient la fenetre du dessin, et chaque planche qui n'a pas la meme
-recoit le decalage qui l'y ramene. C'est ce qui permet de reprendre un archer de
-20x20 comme un de 24x24 sans rien recaler a la main.
+The anchor that is read becomes the drawing's window, and every sheet that does not share it
+gets the offset that brings it back. That is what allows a 20x20 archer to be taken over like
+a 24x24 one with nothing to re-align by hand.
 
-L'import **copie** : les poses entrent dans le vivier, le dessin les designe, et le
-mod d'origine n'est pas touche. Le desinstaller ne casse pas ce qui a ete importe.
+Import **copies**: the poses enter the pool, the drawing points at them, and the original mod
+is untouched. Uninstalling it does not break what was imported.
 
-### La tete, qui n'est pas une planche comme les autres
+### The head, which is not a sheet like the others
 
-Le jeu la pose lui-meme sur le corps, et il **ecrase l'origine de son sprite** a
-chaque image :
+The game places it on the body itself, and it **overwrites its sprite's origin** on every
+frame:
 
 ```
-Origin.Y = headYOrigins[image du corps]        // toujours, sans borne
-Origin.X = headXOrigins[image du corps]        // seulement si le tableau est assez long
+Origin.Y = headYOrigins[current body frame]   // always, unbounded
+Origin.X = headXOrigins[current body frame]   // only if the array is long enough
 ```
 
-L'import reprend cette regle telle quelle. La tete entre dans les emplacements
-cadres comme le corps, calee sur la pose DEBOUT ; les ecarts des autres poses -
-chez l'archer vert 19 debout, 20 sur la premiere image de course, 15 accroupi -
-sont releves et redeclares dans notre propre `HeadYOrigins`. La tete suit donc le
-corps au lieu de rester rigide : sans eux, un personnage accroupi garderait la tete
-quatre pixels trop haut.
+Import takes that rule as it is. The head enters the slots framed like the body, aligned on
+the **standing** pose; the other poses' gaps — 19 standing, 20 on the first running frame,
+15 ducking on the green archer — are read off and re-declared in our own `HeadYOrigins`. The
+head therefore follows the body instead of staying rigid: without them, a ducking character
+would keep its head four pixels too high.
 
-`SlideHead` est repris du mod plutot que devine : les archers du jeu repondent non,
-leurs images de glissade portant deja la tete, et en poser une seconde par-dessus en
-ferait deux.
+`SlideHead` is taken from the mod rather than guessed: the game's archers answer no, their
+slide images already carrying the head, and putting a second one on top would make two.
 
-Un archer qui porte sa tete dans son corps - tout ce que la forge exporte - a une
-planche de tete **entierement transparente** : `BronesNoHat.png` fait 50x10 et ne
-contient pas un pixel opaque, quand celle de l'archer vert en contient 975. Une
-image vide n'etant jamais importee, ce cas se resout tout seul.
+An archer carrying its head inside its body — everything the forge exports — has a head sheet
+that is **entirely transparent**: `BronesNoHat.png` is 50x10 and does not contain one opaque
+pixel, where the green archer's contains 975. An empty image is never imported, so that case
+resolves itself.
 
-Ce qui n'est pas repris : tout ce qui se deduit a la fabrication - variantes
-d'equipe, silhouette, portraits, statue - et la meche arriere (`headBackSprite`),
-que peu d'archers ont et pour laquelle la forge n'a pas d'emplacement.
+What is not taken over: everything derived at build time — team variants, flash silhouette,
+portraits, statue — and the back lock (`headBackSprite`), which few archers have and for
+which the forge has no slot.
 
-Verifie hors du jeu sur les sept archers installes - Madeline, Badeline,
-MadelineButPink, Brones, Brodread, GreenClone, GreenCloneAlt : chaque pose revient
-identique au pixel pres, ancre sur ancre. Seul `run3` manque a GreenClone, et il
-manque vraiment - son animation de course ne cite que deux images.
+Verified outside the game on the seven installed archers — Madeline, Badeline,
+MadelineButPink, Brones, Brodread, GreenClone, GreenCloneAlt: every pose comes back identical
+to the pixel, anchor on anchor. Only `run3` is missing from GreenClone, and it is genuinely
+missing — its running animation only cites two images.
 
-La tete est verifiee de la meme facon, en comparant ce que la forge assemble a ce que
-le jeu dessine avec ses propres tableaux : **les neuf poses de GreenClone sont
-identiques au pixel pres**, glissade et accroupi compris.
+The head is verified the same way, by comparing what the forge assembles against what the
+game draws with its own arrays: **GreenClone's nine poses are identical to the pixel**, slide
+and duck included.
 
----
+## How the assembly is verified
 
-## Comment l'assemblage est verifie
+The Brones archer was made by hand, then proven in game. Its sheets are therefore a
+reference: the forge, starting from the same source sheet and the same coordinates, must find
+them again to the pixel.
 
-L'archer Brones a ete fabrique a la main, puis eprouve en jeu. Ses planches sont
-donc une reference : la forge, partie de la meme planche source et des memes
-coordonnees, doit les retrouver au pixel pres.
-
-`script/forge_verify.py` transcrit le calcul de `ForgeBuild.cs` et le fait partir
-du vivier decoupe, comme le C# en jeu. Il compare les vingt-deux planches des deux
-costumes de Brones - corps, teintes d'equipe, cadavre, flash, portraits.
+`script/forge_verify.py` transcribes the calculation in `ForgeBuild.cs` and runs it from the
+sliced pool, like the C# does in game. It compares the twenty-two sheets of Brones' two
+costumes — body, team tints, corpse, flash, portraits.
 
 ```
 python script/forge_verify.py
 22 planches identiques a la reference.
 ```
 
-Ce n'est pas une formalite : la verification a trouve deux ecarts reels. Les
-canaux etaient tronques au lieu d'etre arrondis, ce qui deplacait des centaines de
-pixels d'un point sur chaque planche teintee ; et les pixels transparents
-gardaient leur couleur, invisible en jeu mais suffisant a faire echouer toute
-comparaison. Les deux sont corriges, dans le C# comme dans le prototype.
+This is not a formality: the check found two real defects. Channels were truncated instead of
+rounded, which moved hundreds of pixels by one point on every tinted sheet; and transparent
+pixels kept their colour, invisible in game but enough to fail any comparison. Both are fixed,
+in the C# as in the prototype.
 
-Quand `ForgeBuild.cs` change, `forge_verify.py` change avec lui, ou la
-verification ne veut plus rien dire.
+When `ForgeBuild.cs` changes, `forge_verify.py` changes with it, or the check no longer means
+anything.
 
-## Ce qui reste a eprouver
+## What is still rough
 
-Rien de tout ceci n'a encore tourne dans le jeu. Les points ou l'on s'attend a
-trouver quelque chose, dans l'ordre ou il vaut mieux les essayer :
-
-1. **L'esquive apres un essai a chaud.** C'est le test de `ForgeParticles`. S'il
-   manque quelque chose, le jeu tombe la et nulle part ailleurs.
-2. **La mort.** C'est le test du cadavre enregistre comme sprite de cadavre et non
-   comme sprite ordinaire.
-3. **L'arrivee sur l'archer au rollcall.** C'est le test de la gemme de menu.
-4. **Les modes par equipes.** Les textures rouge et bleue remplacent la planche
-   entiere ; une taille qui ne correspond pas se voit tout de suite.
-5. **L'export, puis un redemarrage.** Le mod genere doit se charger seul, sans que
-   la forge soit ouverte.
-
-L'assemblage, lui, est deja verifie autrement qu'a l'oeil - voir plus haut.
+- **The ALT costume is not exported.** Testing it hot works; exporting does not. See above.
+- **Animations use one image where the game uses several** — the slide especially, and every
+  head state. What is missing is not the drawing, it is a coordinate table that today knows
+  only one image per animation.
+- **Around thirty sheets in the pool are badly sliced**, and are filtered out rather than
+  fixed.
+- **The back lock (`headBackSprite`) has no slot**, so it is lost on import.

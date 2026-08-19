@@ -4,3 +4,4 @@ obj/
 *.user
 release
 __pycache__
+sprites/

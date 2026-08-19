@@ -77,10 +77,10 @@ namespace TFModFortRiseArcher
       // La sortie par le haut : reprendre une piste du jeu, c'est-a-dire ne plus
       // designer de fichier. Sans elle, un fichier choisi ne se retirerait plus.
       UIMenuRow none = MakeRow(rows.Count, "< NO FILE >");
-      none.RightText = () => ForgeMusic.IsFile(MusicEditing.Get()) ? "" : "[X]";
+      none.RightText = () => ForgeMusic.IsFile(Current()) ? "" : "[X]";
       none.OnConfirmed = () =>
       {
-        MusicEditing.Set(ForgeMusic.Auto);
+        Choose(ForgeMusic.Auto);
         Sounds.ui_click.Play(160f, 1f);
       };
       rows.Add(none);
@@ -93,7 +93,7 @@ namespace TFModFortRiseArcher
         row.RightText = () => Chosen(captured) ? "[X]" : "";
         row.OnConfirmed = () =>
         {
-          MusicEditing.Set(ForgeMusic.FilePrefix + captured);
+          Choose(ForgeMusic.FilePrefix + captured);
           Sounds.ui_click.Play(160f, 1f);
         };
 
@@ -135,9 +135,33 @@ namespace TFModFortRiseArcher
       MusicEditing.Subject = null;
     }
 
+    /// <summary>
+    /// La musique actuellement designee, ou null quand l'ecran s'en va.
+    ///
+    /// C'est le seul point d'acces autorise aux delegues, et il existe pour une raison
+    /// precise. <see cref="Destroy"/> les coupe pour ne plus ecrire dans un profil qui
+    /// n'est plus a l'ecran - mais les lignes, elles, sont encore DESSINEES : MainMenu
+    /// detruit l'etat, puis balaie ses MenuItem, et il passe un rendu entre les deux.
+    /// Invoquer un delegue nul depuis un RightText y faisait tomber le jeu au retour :
+    ///
+    ///   System.NullReferenceException
+    ///      at UIMusicPicker.&lt;Create&gt;b__4_0()
+    ///      at UIMenuRow.Render()
+    /// </summary>
+    private static string Current()
+    {
+      return MusicEditing.Get?.Invoke();
+    }
+
+    /// <summary>Ecrit le choix, si l'ecran est encore rattache a quelque chose.</summary>
+    private static void Choose(string value)
+    {
+      MusicEditing.Set?.Invoke(value);
+    }
+
     private static bool Chosen(string file)
     {
-      return string.Equals(ForgeMusic.FileNameOf(MusicEditing.Get()), file,
+      return string.Equals(ForgeMusic.FileNameOf(Current()), file,
           StringComparison.OrdinalIgnoreCase);
     }
 

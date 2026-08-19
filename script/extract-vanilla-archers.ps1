@@ -11,8 +11,14 @@
 #   vient du commentaire qui precede chaque bloc dans le fichier du jeu.
 #
 # - Les costumes ALT et les archers secrets HERITENT de leur parent tout ce qu'ils
-#   ne declarent pas. On recopie donc leurs blocs tels quels, sans completer : les
-#   completer figerait un heritage que le format sait faire vivre.
+#   ne declarent pas. On recopie donc leurs blocs tels quels : les completer
+#   figerait un heritage que le format sait faire vivre.
+#
+#   A une exception pres, et elle est la difference entre un mod qui marche et un
+#   jeu qui ne demarre plus. L'heritage joue par BLOC : un <Portraits> absent est
+#   repris du parent, mais un <Portraits> present et incomplet n'herite de rien, et
+#   le chargeur de FortRise lit chaque enfant sans verifier qu'il existe. On comble
+#   donc les trous des blocs DEJA declares, et eux seuls. Voir Complete-Containers.
 #
 # - Le jeu a DEUX packs de contenu. Les planches des costumes ALT ne sont pas dans
 #   l'atlas de base mais dans DarkWorldContent, alors que le spriteData de base les
@@ -263,6 +269,84 @@ function Export-Voice($clone, $id) {
   $script:voices += "$id ($($set.Prefix), $($files.Count))"
 }
 
+# --- noms affiches -----------------------------------------------------------
+
+# Le nom d'un archer tient sur DEUX lignes, Name0 et Name1. Le jeu va jusqu'a 12
+# caracteres sur la premiere ("VAINGLORIOUS") et 10 sur la seconde ("KINGSGUARD") :
+# c'est le budget dans lequel il faut rester.
+#
+# On ne garde pas le nom du jeu. Un archer extrait s'appelle GREEN CLONE et non
+# "VIGILANTE MASK" : sur l'ecran de selection il se retrouve a cote de l'original,
+# et deux entrees portant le meme nom ne se distinguent plus.
+function Set-ChildText($parent, $childName, $value) {
+  $node = $parent[$childName]
+  if (-not $node) {
+    $node = $parent.OwnerDocument.CreateElement($childName)
+    $parent.AppendChild($node) | Out-Null
+  }
+  $node.InnerText = $value
+}
+
+# La couleur sur la premiere ligne, la nature de la copie sur la seconde : c'est la
+# couleur qui identifie, le reste qui precise.
+function Clone-Name($kind) {
+  switch ($kind) {
+    "AltArcher"    { "ALT CLONE" }
+    "SecretArcher" { "SECRET CLONE" }
+    default        { "CLONE" }
+  }
+}
+
+# --- conteneurs a completer --------------------------------------------------
+
+# Les blocs que le chargeur d'archers de FortRise lit ENFANT PAR ENFANT, avec la
+# liste de ce qu'il attend dans chacun.
+#
+# Un conteneur ABSENT ne pose pas de probleme : le chargeur retombe sur le parent.
+# Un conteneur PRESENT mais incomplet, si : il lit chaque enfant sans verifier qu'il
+# existe (Monocle.Calc.ChildText fait xml[nom].InnerText), et une reference nulle
+# fait tomber le jeu au demarrage - avant tout menu, donc sans rien afficher.
+#
+# C'est ce qui arrivait a Pink et White, les deux seuls personnages a avoir un
+# SecretArcher : leur bloc secret declare un <Portraits> sans <NotJoined>, et celui
+# de Pink un <Sprites> sans <Body> ni <Bow>.
+$Containers = [ordered]@{
+  "Sprites"   = @("Body", "HeadNormal", "HeadNoHat", "HeadCrown", "Bow")
+  "Portraits" = @("NotJoined", "Joined", "Win", "Lose")
+  "Statue"    = @("Image", "Glow")
+  "Gems"      = @("Menu", "Gameplay")
+  "Hat"       = @("Normal", "Blue", "Red")
+}
+
+# Comble les trous d'un bloc ALT ou SECRET a partir de son parent.
+#
+# On ne complete QUE les conteneurs que le bloc declare deja. Ajouter ceux qu'il ne
+# declare pas figerait un heritage que le format sait faire vivre - c'est le choix
+# d'origine du script, et il reste juste ; il ne tenait simplement pas compte du fait
+# qu'un conteneur a moitie rempli n'herite de rien.
+function Complete-Containers($clone, $parent) {
+  if (-not $parent) { return }
+
+  foreach ($container in $Containers.Keys) {
+    $mine = $clone[$container]
+    if (-not $mine) { continue }
+
+    $theirs = $parent[$container]
+    if (-not $theirs) { continue }
+
+    foreach ($childName in $Containers[$container]) {
+      if ($mine[$childName]) { continue }
+
+      $source = $theirs[$childName]
+      if (-not $source) { continue }
+
+      $copy = $clone.OwnerDocument.ImportNode($source.CloneNode($true), $true)
+      $mine.AppendChild($copy) | Out-Null
+      $script:completed += "$container/$childName"
+    }
+  }
+}
+
 # --- un personnage -----------------------------------------------------------
 
 function Export-Character($name, $entries) {
@@ -279,21 +363,33 @@ function Export-Character($name, $entries) {
   $archerDoc.AppendChild($archersRoot) | Out-Null
 
   $parentId = $null
+  $parentEntry = $null
 
   foreach ($entry in $entries) {
     $clone = $archerDoc.ImportNode($entry.CloneNode($true), $true)
 
     # Identifiant : obligatoire pour un mod, absent chez les archers du jeu.
+    #
+    # Suffixe Clone la aussi. Les archers du jeu n'ont pas d'id, donc rien a heurter
+    # de ce cote ; mais un archer retravaille a partir d'ici finira par cohabiter avec
+    # cette extraction, et deux mods qui declarent le meme id se marchent dessus.
     $id = switch ($entry.Name) {
-      "AltArcher" { "${name}Alt" }
-      "SecretArcher" { "${name}Secret" }
-      default { $name }
+      "AltArcher" { "${name}CloneAlt" }
+      "SecretArcher" { "${name}CloneSecret" }
+      default { "${name}Clone" }
     }
     $clone.SetAttribute("id", $id)
 
+    Set-ChildText $clone "Name0" $name.ToUpperInvariant()
+    Set-ChildText $clone "Name1" (Clone-Name $entry.Name)
+
     if ($entry.Name -eq "AltArcher") { $clone.SetAttribute("Alt", "@$parentId") }
     elseif ($entry.Name -eq "SecretArcher") { $clone.SetAttribute("Secret", "@$parentId") }
-    else { $parentId = $id }
+    else { $parentId = $id; $parentEntry = $entry }
+
+    # AVANT l'export des images : ce qu'on comble ici designe des sous-textures, et
+    # les boucles qui suivent doivent les sortir de l'atlas comme les autres.
+    if ($entry.Name -ne "Archer") { Complete-Containers $clone $parentEntry }
 
     Export-Voice $clone $id
 
@@ -366,8 +462,8 @@ function Export-Character($name, $entries) {
   Save-Xml $archerDoc "Content\Atlas\GameData\archerData.xml"
 
   $meta = @{
-    name = "Vanilla$name"
-    description = "L'archer $name du jeu, extrait comme base de travail. Usage personnel."
+    name = "${name}Clone"
+    description = "Une copie de l'archer $name du jeu, a retravailler. Usage personnel."
     version = "0.1.0"
     author = "ebe1.kenobi"
     dependencies = @("FortRise:5.3.0", "FortRise.Content:5.3.0")
@@ -414,7 +510,13 @@ foreach ($name in $characters.Keys) {
   $script:missing = @()
   $script:repaired = @()
   $script:voices = @()
+  $script:completed = @()
   Write-Host (Export-Character $name $characters[$name])
+
+  if ($script:completed.Count -gt 0) {
+    Write-Host ("         completes depuis le parent : " + (($script:completed | Sort-Object -Unique) -join ", "))
+  }
+
   if ($script:repaired.Count -gt 0) {
     Write-Host ("         variantes d'equipe rabattues sur la texture de base : " + (($script:repaired | Sort-Object -Unique) -join ", "))
   }

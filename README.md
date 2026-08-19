@@ -20,8 +20,73 @@ all of its particles pick it up.
 
 An `ARCHER` blade is added to the main menu, between `MODS` and `OPTIONS`.
 
+## Start here
+
+Two things can be made with this mod, and they are independent. A **profile** is who
+*you* are; a **forged archer** is a new character. You can use profiles forever without
+forging anything.
+
+### Making a profile — two minutes, in the game
+
+1. Main menu → **`ARCHER`** → **`+ NEW PROFILE`**. Type a name on the virtual keyboard
+   (the physical keyboard works too).
+2. On the profile page, set what you care about. Nothing is compulsory: `ARCHER` alone is
+   already a usable profile.
+3. **Back**, or `SAVE`. Both save — `SAVE` does not make saving possible, it makes it
+   visible.
+
+Then, in a match: on the archer select screen, press **Y** to cycle to your profile. Your
+archer, colours, sounds, portraits and key mapping all follow.
+
+### Making an archer — sheet, slice, compose, export
+
+This is the [Archer Forge](#archer-forge), and it goes in four steps.
+
+**1. Get a sprite sheet.** Any PNG with the poses laid out in a grid, or scattered as
+separate islands on a transparent background. Any size: anything wider than the slicing
+window is scaled down on the way in.
+
+**2. Cut it into one PNG per pose.** From `script/`:
+
+```bash
+powershell -File slice_sheets.ps1 -Src "C:\mes\planches" -Out "%USERPROFILE%\...\Saves\Archer\sprites"
+```
+
+One directory per sheet, one PNG per pose, and nothing else — no index, no format of the
+forge's own. `-Only "*bro*"` limits it to one sheet, `-Cell 32` forces the cell size when
+the deduction gets it wrong. `slice_sheets.py` does the same thing if you would rather use
+Python; the PowerShell version needs nothing installed and is about two and a half times
+faster.
+
+You can also just drop PNGs into that folder by hand. The pool is re-read **every time you
+enter the forge**, so a slicing job re-run while the game is up is seen without
+restarting.
+
+**3. Compose, in the game.** `ARCHER` → **`ARCHER FORGE`** → `+ NEW`.
+
+- `FRAMES` opens the poses one by one. Inside the picker, `<< SHEET` switches sheet: the
+  sheet is chosen where the images are chosen, and applies to the pose you are filling
+  rather than to the whole archer.
+- `WINDOW X` / `WINDOW Y` set **where to cut** inside the cell. One pixel off shows —
+  the character floats or sinks into the ground — hence the animated preview alongside.
+- Ten body poses and six corpse poses are the core. Everything else (`HAT`,
+  `ALT COSTUME OF`, `VOICE`, `VICTORY MUSIC`, colours) is optional.
+
+**4. Try it, then ship it.** `TEST IN GAME` drops the archer straight into the running
+session — no restart. Once happy, `EXPORT AS MOD` writes a real mod into
+`Mods/Ebe1.Forge.<name>`, which loads normally and survives the drawing being deleted.
+
+> A tested archer cannot be removed without restarting, and export does not handle the
+> ALT costume yet. Both details are explained under [Testing and
+> exporting](#testing-and-exporting).
+
+If you would rather start from something that already works than from a blank sheet, see
+[Extracting the game's archers](#extracting-the-games-archers): one command turns each of
+the game's nine archers into a standalone mod to take apart.
+
 ## Contents
 
+- [Start here](#start-here)
 - [Picking your profile in a match](#picking-your-profile-in-a-match)
 - [A profile's page](#a-profiles-page)
 - [Sounds](#sounds)
@@ -298,6 +363,10 @@ colours say which side you are on; replacing them would remove the information.
 forged archer can be tried **without restarting the game**, or exported as a standalone
 mod.
 
+> [FORGE.md](FORGE.md) is the design document behind this section: what an archer is made
+> of, why the pool has no index, the particle trap, and how the assembly is verified
+> against a hand-made reference.
+
 ### The pool
 
 **One directory per sheet, one PNG per pose, and nothing else.** No index, no grid, no
@@ -324,9 +393,14 @@ game is up is seen without restarting.
 
 ### Composing an archer
 
-`SOURCE` lays down all sixteen poses at once from one character. `FRAMES` opens them one
-by one. Neither is a mode: whoever wants to pick everything by hand simply never touches
-`SOURCE`.
+`FRAMES` opens the poses one by one, and the sheet is picked **inside** the picker, on
+the `<< SHEET` row.
+
+There used to be a `SOURCE` row that filled every pose at once from a single sheet. It
+has been removed: it assumed the Broforce layout and only worked for that. On any other
+sheet it laid down nineteen images taken more or less at random, which then had to be
+undone one by one — longer than starting from nothing. Choosing the sheet where you
+choose the image scopes it to the pose being filled instead of to the whole archer.
 
 `WINDOW X` and `WINDOW Y` set **where to cut** inside the source cell. The same window
 serves every pose - a window adjusted pose by pose would make the character hop instead
@@ -456,6 +530,27 @@ indistinguishable: the restriction had its reason.
 
 `script/extract-vanilla-archers.ps1` writes one mod per game character, images,
 SpriteData and `archerData.xml` included: a starting point, not a copy to play.
+
+```bash
+powershell -File extract-vanilla-archers.ps1 -Out .\vanilla
+```
+
+`-Only Pink` limits it to one character. Each output folder drops straight into
+`Mods/`.
+
+They are named **clones**, not copies: the archer shows up as `GREEN` / `CLONE`
+(`GREEN` / `ALT CLONE`, `GREEN` / `SECRET CLONE` for the other entries), and its id
+carries the same suffix. Keeping the game's names would put two identical entries
+side by side on the select screen, and two mods declaring the same id walk over each
+other as soon as you start reworking one.
+
+**Half-declared blocks are completed from the parent.** Inheritance in this format
+works per block: a missing `<Portraits>` is taken from the parent, but a `<Portraits>`
+that is *present and incomplete* inherits nothing — and FortRise's archer loader reads
+each child without checking it exists. Pink and White are the only two characters with
+a `<SecretArcher>`, and theirs declares a `<Portraits>` with no `<NotJoined>`: that was
+enough to bring the game down during mod loading, before any menu, so *nothing* showed
+up at all. The script now fills the holes of already-declared blocks, and only those.
 
 The **sounds are copied**, not referenced. The game's archers do not declare their
 voice: `<SFX>` there carries an INTEGER, the index of a sound set the game holds

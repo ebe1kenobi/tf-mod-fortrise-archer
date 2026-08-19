@@ -111,14 +111,14 @@ namespace TFModFortRiseArcher
       // sont dessines tournes vers la droite, et une planche dessinee vers la gauche
       // donne un personnage qui court a reculons. Sur toutes les images a la fois,
       // c'est le geste qui remet une planche entiere dans le bon sens.
-      UIMenuRow flipXRow = MakeRow(rows.Count, "MIROIR H");
+      UIMenuRow flipXRow = MakeRow(rows.Count, "FLIP H");
       flipXRow.RightText = () => Label(p => p.FlipX ? 1 : 0, "", Yes);
       flipXRow.OnConfirmed = () => Flip(true);
       flipXRow.OnLeft = () => Flip(true);
       flipXRow.OnRight = () => Flip(true);
       rows.Add(flipXRow);
 
-      UIMenuRow flipYRow = MakeRow(rows.Count, "MIROIR V");
+      UIMenuRow flipYRow = MakeRow(rows.Count, "FLIP V");
       flipYRow.RightText = () => Label(p => p.FlipY ? 1 : 0, "", Yes);
       flipYRow.OnConfirmed = () => Flip(false);
       flipYRow.OnLeft = () => Flip(false);
@@ -136,12 +136,12 @@ namespace TFModFortRiseArcher
 
       // Le detourage lit les pixels de chaque image et retire ce qui est transparent
       // autour. C'est le rognage qu'on aurait fini par faire a la main, en seize fois.
-      UIMenuRow trimRow = MakeRow(rows.Count, "DETOURER");
+      UIMenuRow trimRow = MakeRow(rows.Count, "TRIM");
       trimRow.RightText = () => "AUTO";
       trimRow.OnConfirmed = Trim;
       rows.Add(trimRow);
 
-      UIMenuRow resetRow = MakeRow(rows.Count, "REINITIALISER");
+      UIMenuRow resetRow = MakeRow(rows.Count, "RESET");
       resetRow.OnConfirmed = Reset;
       rows.Add(resetRow);
 

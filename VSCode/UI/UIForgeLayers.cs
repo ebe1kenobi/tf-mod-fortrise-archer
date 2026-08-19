@@ -87,17 +87,21 @@ namespace TFModFortRiseArcher
       rows.Add(layerRow);
 
       // Deux niveaux qui font le meme geste et ne portent pas la meme distance : sur
-      // la pose qu'on regarde, avec un seul calque, ils sont indiscernables. C'est
-      // pourquoi ils se nomment d'apres CE QU'ILS DEPLACENT et non d'apres l'effet -
-      // "DECALAGE X" deux fois ne disait rien - et pourquoi les lignes de planche
-      // annoncent le nombre d'images qu'elles emmenent avec elles.
-      UIMenuRow offsetXRow = MakeRow(rows.Count, "LAYER X");
+      // la pose qu'on regarde, avec un seul calque, ils sont indiscernables. Tout est
+      // donc dans le nom.
+      //
+      // "LAYER" ne disait pas la PORTEE, seulement la nature de ce qu'on deplace, et
+      // il se lisait naturellement comme "la position de cette image dans sa planche"
+      // - c'est-a-dire comme SHEET. On reglait alors la planche en croyant regler
+      // l'image, et JUMP et FALL, venant du meme fichier, bougeaient ensemble.
+      // IMAGE contre SHEET oppose deux portees et non deux natures.
+      UIMenuRow offsetXRow = MakeRow(rows.Count, "IMAGE X");
       offsetXRow.RightText = () => Signed(Layer()?.OffsetX ?? 0);
       offsetXRow.OnLeft = () => MoveLayer(-1, 0);
       offsetXRow.OnRight = () => MoveLayer(1, 0);
       rows.Add(offsetXRow);
 
-      UIMenuRow offsetYRow = MakeRow(rows.Count, "LAYER Y");
+      UIMenuRow offsetYRow = MakeRow(rows.Count, "IMAGE Y");
       offsetYRow.RightText = () => Signed(Layer()?.OffsetY ?? 0);
       offsetYRow.OnLeft = () => MoveLayer(0, -1);
       offsetYRow.OnRight = () => MoveLayer(0, 1);
@@ -142,7 +146,7 @@ namespace TFModFortRiseArcher
         rows.Add(headRow);
       }
 
-      UIMenuRow orderRow = MakeRow(rows.Count, "ORDRE");
+      UIMenuRow orderRow = MakeRow(rows.Count, "ORDER");
       orderRow.RightText = OrderLabel;
       orderRow.OnLeft = () => Reorder(-1);
       orderRow.OnRight = () => Reorder(1);
@@ -158,7 +162,7 @@ namespace TFModFortRiseArcher
       dropRow.OnConfirmed = Drop;
       rows.Add(dropRow);
 
-      UIMenuRow clearRow = MakeRow(rows.Count, "TOUT VIDER");
+      UIMenuRow clearRow = MakeRow(rows.Count, "CLEAR ALL");
       clearRow.OnConfirmed = Clear;
       rows.Add(clearRow);
 
@@ -375,6 +379,13 @@ namespace TFModFortRiseArcher
     /// "x14" dit que treize autres suivent ailleurs, ce qui est toute la difference
     /// et ne se voit d'aucune facon depuis cet ecran.
     /// </summary>
+    /// <summary>
+    /// La valeur d'une ligne de PLANCHE, suivie du nombre d'images qu'elle emmene.
+    ///
+    /// "+3 x14" laissait deviner de quoi parlait le x14 ; ecrit "+3 (14 IMG)", il n'y
+    /// a plus rien a deviner - et quand il affiche (1 IMG), on sait sans reflechir que
+    /// la planche ne sert qu'ici et que les deux reglages reviennent au meme.
+    /// </summary>
     private string Reach(int value)
     {
       ForgePick pick = Layer();
@@ -384,15 +395,15 @@ namespace TFModFortRiseArcher
         return Signed(value);
       }
 
-      return Signed(value) + " x" + Using(pick.Source);
+      return Signed(value) + " (" + Using(pick.Source) + " IMG)";
     }
 
     /// <summary>
     /// De quelle planche vient le calque courant, sous l'apercu.
     ///
-    /// Le "x14" des lignes PLANCHE ne dit pas de QUOI il parle. Nommer la planche a
-    /// cote de l'image evite de remonter a la ligne CALQUE pour le verifier, et c'est
-    /// ce nom qui dit si le reglage va toucher un morceau isole ou tout le corps.
+    /// Nommer la planche a cote de l'image evite de remonter a la ligne CALQUE pour la
+    /// verifier, et c'est ce nom qui dit si un reglage de planche va toucher un
+    /// morceau isole ou tout le corps.
     /// </summary>
     private string SheetNote()
     {
@@ -400,7 +411,7 @@ namespace TFModFortRiseArcher
 
       return pick == null
           ? null
-          : UIForgeEdit.Shorten(pick.Source) + " x" + Using(pick.Source);
+          : UIForgeEdit.Shorten(pick.Source) + " (" + Using(pick.Source) + " IMG)";
     }
 
     /// <summary>Combien d'images de tout l'archer viennent de cette planche.</summary>
