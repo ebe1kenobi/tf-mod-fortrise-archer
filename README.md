@@ -1,13 +1,15 @@
 # Archer
 
+Profile :
+<img width="640" height="440" alt="archer_profile2" src="https://github.com/user-attachments/assets/60aaa519-5cb8-47a1-805e-0cbbb09b4aa4" />
+
+Forge :
+<img width="640" height="440" alt="archer_archer" src="https://github.com/user-attachments/assets/c505d961-853e-4799-a75c-d585eac8944c" />
+
 Player profiles for TowerFall, on FortRise 5.
 
-> **The mod used to be called `Ebe1.Profiles`.** It is now `Archer`, after what it
-> configures. On first launch it **migrates by itself** from `Saves/Ebe1.Profiles` to
-> `Saves/Archer`: profiles, images, sounds, colour trials and forged archers. The old
-> files are copied, not moved - they stay untouched where they are, just in case.
->
-> Mods that query it now ask for `"Archer"`: `Power`, `Poto`, `Tournament`,
+
+> Mods that query it now ask for `"Archer"`: `Power`, `Tournament`,
 > `WinCounters` and `LoaderAI` have all been switched over and must be redeployed at the
 > same time.
 
@@ -122,6 +124,10 @@ finds the previous round's profiles.
 
 The profile list opens from the `ARCHER` blade. `+ NEW PROFILE` asks for a name on the
 virtual keyboard; `Alt` on a row deletes the profile.
+
+
+<img width="237" height="264" alt="image" src="https://github.com/user-attachments/assets/1952e6fe-3f9c-4979-bb59-013ab54f10ce" />
+
 
 | Row | What it does |
 |---|---|
@@ -244,9 +250,6 @@ row and shows the file's dimensions. `Alt` removes the image.
 Saves/Archer/images/*.png            your files
 ModFile/Content/images/*.png         the ones shipped with the mod
 ```
-
-`script/split-portraits.ps1` cuts the packed sheets of the Customize mod into individual
-files, ready for this pool.
 
 ## Sprite colours
 
