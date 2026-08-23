@@ -4,7 +4,7 @@ set TOWERFALL_DRIVE=C:
 set BUILD_NAME=TFModFortRiseArcher
 set DLL_MOD_FILE_NAME=TFModFortRiseArcher.dll
 set PDB_MOD_FILE_NAME=TFModFortRiseArcher.pdb
-set MODULE_DIR_NAME=tf-mod-fortrise-archer
+set MODULE_DIR_NAME=Ebe1.Archer
 
 set REPO_PATH=D:\__dev\code\tf-mod-fortrise-archer\
 set REPO_SCRIPT_PATH=%REPO_PATH%script\

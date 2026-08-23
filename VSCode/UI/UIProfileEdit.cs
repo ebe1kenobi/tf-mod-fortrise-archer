@@ -271,11 +271,17 @@ namespace TFModFortRiseArcher
       Sounds.ui_move1.Play(160f, 1f);
     }
 
-    /// <summary>Libelle de l'habillage, ou "FROM POWER" quand rien n'est choisi.</summary>
+    /// <summary>
+    /// Libelle de l'habillage, ou "NONE" quand rien n'est choisi.
+    ///
+    /// Il affichait "FROM POWER", ce qui etait vrai tant qu'un pouvoir declarait son
+    /// propre halo. Ils n'en declarent plus - seul ce reglage donne une aura - donc
+    /// une fiche qui ne choisit rien ne brule pas.
+    /// </summary>
     private static string AuraLabel(string auraId)
     {
       return string.IsNullOrEmpty(auraId)
-          ? "FROM POWER"
+          ? "NONE"
           : PowerImport.AuraTitleOf(auraId).ToUpperInvariant();
     }
 

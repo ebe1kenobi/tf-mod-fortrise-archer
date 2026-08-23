@@ -51,6 +51,26 @@ namespace TFModFortRiseArcher
           AccessTools.DeclaredConstructor(typeof(RollcallElement), [typeof(int)]),
           postfix: new HarmonyMethod(ctor_postfix)
       );
+
+      // Le gel de l'ecran pendant qu'une fenetre de profil est ouverte.
+      //
+      // <c>MainMenu.CanAct = false</c> ne suffisait pas, et c'est ce qui faisait que
+      // taper un nom au clavier changeait les archers DERRIERE la fenetre : ce verrou
+      // ne gouverne que les lignes de menu. Les portraits du rollcall, eux, lisent les
+      // manettes directement et ne le consultent jamais.
+      //
+      // On gele Update et non NotJoinedUpdate : c'est Update qui distribue vers les
+      // deux etats, donc le seul point qui les couvre tous les deux.
+      harmony.Patch(
+          AccessTools.DeclaredMethod(typeof(RollcallElement), nameof(RollcallElement.Update)),
+          prefix: new HarmonyMethod(Update_prefix)
+      );
+    }
+
+    /// <summary>Silence complet du rollcall tant qu'une fenetre de profil est posee.</summary>
+    private static bool Update_prefix()
+    {
+      return !RollcallNewProfile.IsOpen;
     }
 
     /// <summary>
@@ -152,6 +172,17 @@ namespace TFModFortRiseArcher
           return;
         }
 
+        // HAUT + Y ouvre la creation d'un profil ; Y seul fait defiler les profils
+        // existants. Deux gestes et non un seul : faire defiler est ce qu'on veut
+        // presque toujours, creer est l'exception - c'est donc l'exception qui prend
+        // la combinaison. Le geste vient de l'ancien mod CustomName, ou il etait deja
+        // celui-la : personne n'a a l'apprendre.
+        if (state.MoveY < 0)
+        {
+          OpenNewProfile(__instance, playerIndex);
+          return;
+        }
+
         ProfileData next = NextInCycle(playerIndex);
         ProfileAssignment.Set(playerIndex, next);
 
@@ -179,6 +210,43 @@ namespace TFModFortRiseArcher
         // ne peut plus lancer de partie du tout.
         Log.Error($"[Rollcall] selection de profil impossible : {e}");
       }
+    }
+
+    /// <summary>
+    /// Ouvre la fenetre de profil, une seule a la fois.
+    ///
+    /// **Elle MODIFIE la fiche en cours si le joueur en a une**, et n'en cree une que
+    /// s'il n'en a pas. HAUT+Y sur une fiche deja choisie veut dire "celle-ci, je veux
+    /// la retoucher" ; ouvrir une page blanche obligeait a inventer un second nom pour
+    /// la meme personne.
+    ///
+    /// Le garde n'est pas theorique : a huit joueurs, deux personnes peuvent appuyer
+    /// dans la meme image, et deux fenetres superposees liraient les memes touches.
+    /// </summary>
+    private static void OpenNewProfile(RollcallElement element, int playerIndex)
+    {
+      var menu = element.Scene as MainMenu;
+
+      if (menu == null)
+      {
+        return;
+      }
+
+      // La couche -1 est celle des MenuItem : c'est la que la fenetre s'ajoute.
+      if (menu.Layers.TryGetValue(-1, out Layer layer) && layer != null)
+      {
+        foreach (Entity entity in layer.Entities)
+        {
+          if (entity is RollcallNewProfile)
+          {
+            Sounds.ui_invalid.Play(element.X, 1f);
+            return;
+          }
+        }
+      }
+
+      menu.Add(new RollcallNewProfile(playerIndex, new Vector2(160f, 120f),
+          ProfileAssignment.Get(playerIndex), element));
     }
 
     /// <summary>
@@ -223,6 +291,39 @@ namespace TFModFortRiseArcher
       }
 
       return null;
+    }
+
+    /// <summary>
+    /// Applique un profil a un element de rollcall, du dehors.
+    ///
+    /// **La fenetre de profil en a besoin.** Changer l'archer d'une fiche depuis
+    /// HAUT+Y l'ecrivait bien dans le fichier, et le portrait derriere ne bougeait pas :
+    /// le rattachement ne repasse par le cycle de Y que si l'on refait tout le tour.
+    /// L'element est ce que la fenetre n'a pas et qu'il lui faut - on le lui donne, et
+    /// tout le reste du chemin est celui qu'emprunte deja le cycle.
+    /// </summary>
+    public static void ApplyProfile(RollcallElement element, int playerIndex, ProfileData profile)
+    {
+      try
+      {
+        if (element == null || element.Scene == null)
+        {
+          return;
+        }
+
+        using var data = DynamicData.For(element);
+
+        if (profile != null)
+        {
+          ApplyArcher(element, data, playerIndex, profile);
+        }
+
+        ClaimPortrait(element, data, playerIndex);
+      }
+      catch (Exception e)
+      {
+        Log.Error($"[Rollcall] profil non applique pour P{playerIndex + 1} : {e}");
+      }
     }
 
     /// <summary>

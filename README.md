@@ -90,6 +90,7 @@ the game's nine archers into a standalone mod to take apart.
 
 - [Start here](#start-here)
 - [Picking your profile in a match](#picking-your-profile-in-a-match)
+  - [Making or editing a profile without leaving the screen](#making-or-editing-a-profile-without-leaving-the-screen)
 - [A profile's page](#a-profiles-page)
 - [Sounds](#sounds)
 - [Images](#images)
@@ -119,6 +120,27 @@ applied, so a player is never stuck on a character they did not choose.
 
 The attachment survives from one match to the next: coming back to the select screen
 finds the previous round's profiles.
+
+### Making or editing a profile without leaving the screen
+
+**UP then Y** opens a small window on the select screen: `NAME`, `ARCHER`, `COSTUME`, and
+a last row to confirm. It is the gesture the old *CustomName* mod used, and it needs two
+steps because Y on its own cycles the profiles — which is what you want ninety percent of
+the time.
+
+**It edits the profile you already have, and only creates one if you have none.** UP+Y on
+a profile you have picked means "this one, I want to change it"; opening a blank page
+there forced you to invent a second name for the same person. With a profile attached the
+window opens on it, filled in, titled `EDIT PROFILE`, and the last row says `SAVE`.
+
+Anything else — sounds, images, colours, key mapping — is set later on the full page, when
+there is time. This window is for the person who turns up at the last minute while three
+others wait.
+
+> The screen behind is **frozen** while the window is open, keyboard included. Setting
+> `MainMenu.CanAct = false` is not enough and that is exactly what let key presses through:
+> that flag only governs menu *rows*, and the rollcall portraits read the pads directly
+> without ever consulting it. Typing a name changed the archers behind the keyboard.
 
 ## A profile's page
 

@@ -261,7 +261,17 @@ namespace TFModFortRiseArcher
              + "  \"author\": \"forge\",\n"
              + $"  \"description\": \"Archer forge : {Escape(design.Name0)} {Escape(design.Name1)}\",\n"
              + "  \"dependencies\": [\n"
-             + "    { \"name\": \"FortRise\", \"version\": \"5.3.3\" }\n"
+             + "    { \"name\": \"FortRise\", \"version\": \"5.3.3\" },\n"
+             // FortRise.Content est CE QUI LIT archerData.xml : c'est son ArcherLoader
+             // qui inscrit les archers. Sans cette ligne le mod se chargeait bien - il
+             // apparaissait meme dans les reglages - mais ses archers n'existaient
+             // nulle part : ni au rollcall, ni dans la liste d'un profil. Un mod muet
+             // plutot qu'un mod casse, donc rien dans le journal pour le dire.
+             //
+             // Version 5.3.0 et non 5.3.3 : c'est celle que declarent les mods
+             // d'archers qui marchent - Celeste, et l'extraction des archers du jeu.
+             // Exiger plus haut que ce qui est installe ferait echouer la dependance.
+             + "    { \"name\": \"FortRise.Content\", \"version\": \"5.3.0\" }\n"
              + "  ]\n"
              + "}\n";
     }
