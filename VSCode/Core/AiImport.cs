@@ -81,20 +81,52 @@ namespace TFModFortRiseArcher
     public static string[] Types()
     {
       ILoaderAIAgentsApi loader = Api;
+
       if (loader == null)
       {
+        Explain("LoaderAI ne repond pas : mod absent, desactive, ou trop ancien "
+            + "pour cette interface");
         return None;
       }
 
       try
       {
-        return loader.GetAgentTypes() ?? None;
+        string[] types = loader.GetAgentTypes() ?? None;
+
+        if (types.Length == 0)
+        {
+          Explain("LoaderAI repond mais n'a AUCUN agent : il faut un mod d'IA "
+              + "installe et actif, comme Jimmy ou Nova");
+        }
+
+        return types;
       }
       catch (Exception ex)
       {
         Log.Info($"[AI] GetAgentTypes a echoue : {ex.Message}");
         return None;
       }
+    }
+
+    private static bool explained;
+
+    /// <summary>
+    /// Dit UNE FOIS pourquoi la rubrique de controle reste grisee.
+    ///
+    /// Sans cela, l'ecran de profil affiche "HUMAN (NO AI MOD)" et rien ne distingue
+    /// les deux causes possibles - LoaderAI muet, ou LoaderAI sans agent. Ce sont deux
+    /// choses a corriger differemment, et l'ecran les confond. La rubrique est lue a
+    /// chaque image, d'ou le verrou.
+    /// </summary>
+    private static void Explain(string why)
+    {
+      if (explained)
+      {
+        return;
+      }
+
+      explained = true;
+      Log.Info("[AI] controle grise : " + why);
     }
 
     /// <summary>
