@@ -164,6 +164,7 @@ virtual keyboard; `Alt` on a row deletes the profile.
 | `SOUNDS` | Sounds per event. |
 | `IMAGES` | Personal portraits. |
 | `COLORS` | Sprite recolouring trials. |
+| `ACCENT` | The colour that announces the profile — name, fletching, particles. `AUTO` deduces it. |
 | `GAMEPAD` / `KEYBOARD` | Key mapping specific to the profile. |
 | `SAVE` | Saves and returns to the list. |
 | `DELETE PROFILE` | Deletes, with confirmation. |
@@ -350,8 +351,31 @@ the hat that flies off, and the corpse.
 ### The dominant colour
 
 Everything the game tints with the archer's colour takes the **profile's dominant
-colour**: the most widespread hue of the body, outlines and shadows excluded - offering
-those would give a black that says nothing about the player.
+colour**. By default it is deduced: the most widespread hue of the body, outlines and
+shadows excluded - offering those would give a black that says nothing about the player.
+
+**The deduction gets it wrong often enough to be worth overriding**, and the `ACCENT` row
+of the profile page is where you do it. Surface area is a poor proxy for identity: an
+archer whose clothing covers more than their skin ends up announced by the colour of
+their trousers, and two profiles you tell apart at a glance both come out red. No rule
+can know which of a character's colours *represents* them - that is a judgement, not a
+calculation.
+
+| Input on `ACCENT` | Effect |
+|---|---|
+| Left / Right | cycle the colours the character actually wears, `AUTO` included |
+| Confirm | open the colour wheel, for a hue that is on no pixel |
+| Alt | back to `AUTO` |
+
+The arrows offer the character's **own** palette - body, heads, hat and bow, in order of
+surface area, as the trials have left them - because the complaint is almost always that
+the deduction picked the wrong one of *its* colours. The wheel is there for the tenth
+case. A swatch beside the row shows the effective colour either way, and `AUTO` is
+written out rather than the hex code: the difference between "I am putting up with this"
+and "I chose this" is exactly what the row is for.
+
+A chosen accent applies **even when the profile recolours nothing**. Imposing a colour to
+be announced by is a setting in its own right, not an accessory of the palette.
 
 It is used for three families of things.
 
