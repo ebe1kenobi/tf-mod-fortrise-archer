@@ -169,6 +169,23 @@ namespace TFModFortRiseArcher
     /// </summary>
     public List<ColorSwap> Palette { get; set; }
 
+    /// <summary>
+    /// Couleur dominante imposee, en hexadecimal RRGGBB, ou vide pour la deduire du
+    /// sprite.
+    ///
+    /// <b>La deduction se trompe, et pas rarement.</b> Elle prend la premiere teinte du
+    /// corps qui ne soit ni sombre ni grise, en suivant la surface occupee : un archer
+    /// dont le vetement couvre plus que la peau se retrouve donc annonce par la couleur
+    /// de son pantalon, et deux profils voisins finissent avec le meme nom rouge alors
+    /// qu'on les distingue tres bien a l'oeil. Aucune regle automatique ne peut savoir
+    /// laquelle des couleurs d'un personnage le REPRESENTE - c'est un jugement, pas un
+    /// calcul.
+    ///
+    /// Vide par defaut : un profil qui ne choisit rien garde exactement la couleur qu'il
+    /// avait avant que ce reglage existe.
+    /// </summary>
+    public string Accent { get; set; } = "";
+
     /// <summary>Les essais de couleurs, tous archers et costumes confondus.</summary>
     public List<ColorTrial> Trials { get; set; }
 

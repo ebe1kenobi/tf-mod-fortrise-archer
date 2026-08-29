@@ -114,7 +114,14 @@ namespace TFModFortRiseArcher
       }
 
       ProfileData profile = ProfileAssignment.Get(arrow.PlayerIndex);
-      return SpriteRecolor.HasSwaps(profile) ? profile : null;
+
+      // Une couleur dominante imposee suffit, meme sans recoloration : c'est elle qui
+      // teinte l'empennage et la trainee. Sans ce second cas, la fleche ordinaire prenait
+      // la couleur choisie et la fleche plume gardait celle du jeu - deux fleches du meme
+      // archer de deux couleurs differentes.
+      return SpriteRecolor.HasSwaps(profile) || SpriteRecolor.DominantColor(profile) != null
+          ? profile
+          : null;
     }
 
     private static void FeatherArrow_InitGraphics_postfix(FeatherArrow __instance)

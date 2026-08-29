@@ -361,28 +361,25 @@ namespace TFModFortRiseArcher
     /// </summary>
     public static Color? DominantColor(ProfileData profile)
     {
+      // **Le choix du joueur passe avant, et sans condition.** Il vaut meme quand le
+      // profil ne recolore rien : imposer une couleur d'annonce est un reglage a part
+      // entiere, pas un accessoire de la recoloration. Un profil qui garde l'archer tel
+      // quel mais veut son nom en bleu doit pouvoir le dire.
+      if (profile != null && TryParse(profile.Accent, out Color chosen))
+      {
+        return chosen;
+      }
+
       if (!HasSwaps(profile))
       {
         return null;
       }
 
-      List<PaletteColor> palette = Palette(profile, new[] { Body });
-      if (palette.Count == 0)
-      {
-        return null;
-      }
-
-      ColorTrial trial = ProfileTrials.Active(profile);
-      Dictionary<uint, Color> map = SwapMap(profile, Body);
+      List<Color> palette = FinalPalette(profile, new[] { Body });
       Color? fallback = null;
 
-      foreach (PaletteColor entry in palette)
+      foreach (Color final in palette)
       {
-        Color final = map.TryGetValue(entry.Source.PackedValue, out Color replacement)
-            ? replacement
-            : entry.Source;
-
-        final = ColorAdjust.Apply(final, trial);
         fallback ??= final;
 
         string family = ColorFamilies.NameOf(final);
@@ -395,6 +392,53 @@ namespace TFModFortRiseArcher
       // Personnage entierement gris ou noir : sa teinte la plus etendue reste le
       // meilleur choix disponible.
       return fallback;
+    }
+
+    /// <summary>
+    /// Les couleurs du personnage TELLES QU'ELLES FINISSENT a l'ecran - remplacements et
+    /// reglages d'ensemble compris - de la plus etendue a la moins etendue.
+    ///
+    /// C'est la liste dans laquelle on choisit une couleur dominante : proposer une roue
+    /// libre pour cela reviendrait a demander de retrouver a la main une teinte deja
+    /// presente sur le sprite, et le resultat ne collerait jamais tout a fait.
+    /// </summary>
+    public static List<Color> FinalPalette(ProfileData profile, IReadOnlyList<string> parts)
+    {
+      var seen = new HashSet<uint>();
+      var result = new List<Color>();
+
+      if (profile == null || parts == null)
+      {
+        return result;
+      }
+
+      ColorTrial trial = ProfileTrials.Active(profile);
+
+      foreach (string part in parts)
+      {
+        Dictionary<uint, Color> map = SwapMap(profile, part);
+
+        foreach (PaletteColor entry in Palette(profile, new[] { part }))
+        {
+          Color final = map.TryGetValue(entry.Source.PackedValue, out Color replacement)
+              ? replacement
+              : entry.Source;
+
+          final = ColorAdjust.Apply(final, trial);
+
+          // Les contours noirs sont partages par toutes les planches : sans ce filtre la
+          // liste commencerait par trois nuances de noir, qui ne representent personne.
+          if (final.A < 128 || seen.Contains(final.PackedValue))
+          {
+            continue;
+          }
+
+          seen.Add(final.PackedValue);
+          result.Add(final);
+        }
+      }
+
+      return result;
     }
 
     public static bool HasSwaps(ProfileData profile)

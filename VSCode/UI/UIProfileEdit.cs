@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FortRise;
 using Microsoft.Xna.Framework;
+using Monocle;
 using TowerFall;
 
 namespace TFModFortRiseArcher
@@ -157,6 +158,37 @@ namespace TFModFortRiseArcher
       colorsRow.RightText = CountTrials;
       colorsRow.OnConfirmed = () => MenuNav.Push(Main, ModRegisters.MenuState<UIProfileTrials>());
       rows.Add(colorsRow);
+
+      // La couleur qui ANNONCE le profil : le nom au debut de la manche, l'empennage des
+      // fleches, la brume et le nuage d'esquive. Elle etait jusqu'ici deduite du sprite,
+      // et la deduction se trompe : elle prend la teinte la plus etendue du corps, donc
+      // le vetement plutot que ce qui distingue le personnage a l'oeil.
+      //
+      // Juste sous COLORS, parce qu'elle en depend : les fleches proposees sont celles
+      // que le personnage porte reellement, telles que les essais les ont laissees.
+      UIMenuRow accentRow = MakeRow(rows.Count, "ACCENT");
+      accentRow.RightText = () => AccentLabel();
+      accentRow.OnLeft = () => CycleAccent(-1);
+      accentRow.OnRight = () => CycleAccent(1);
+      // Valider ouvre la roue : les fleches font le tour des couleurs du personnage - ce
+      // qu'on veut neuf fois sur dix - et la roue sert au dixieme cas, quand la teinte
+      // voulue n'est sur aucun pixel.
+      accentRow.OnConfirmed = () => PickAccent(accentRow);
+      accentRow.OnAlt = () => { profile.Accent = ""; saved = false; };
+      accentRow.AltGuide = "AUTO";
+      accentRow.OnRendered = () =>
+      {
+        Color? shown = SpriteRecolor.DominantColor(profile);
+        if (shown == null)
+        {
+          return;
+        }
+
+        Vector2 at = accentRow.Position + new Vector2(accentRow.ContentWidth + 8f, -4f);
+        Draw.Rect(at.X, at.Y, 9f, 9f, shown.Value);
+        Draw.HollowRect(new Rectangle((int)at.X, (int)at.Y, 9, 9), Color.Black);
+      };
+      rows.Add(accentRow);
 
       UIMenuRow gamepadRow = MakeRow(rows.Count, "GAMEPAD");
       gamepadRow.RightText = () => profile.Gamepad == null ? "GLOBAL" : "CUSTOM";
@@ -384,6 +416,95 @@ namespace TFModFortRiseArcher
       MusicEditing.Set = value => captured.VictoryMusic = value;
 
       MenuNav.Push(Main, ModRegisters.MenuState<UIMusicPicker>());
+    }
+
+    /// <summary>
+    /// Les couleurs proposees : le repli automatique, puis celles que le personnage
+    /// porte reellement.
+    ///
+    /// Corps, tetes, chapeau et arc, dans cet ordre : c'est celui de la surface occupee,
+    /// donc de ce qu'on voit en premier. La fleche encochee et le cadavre en sont exclus
+    /// - ils ne servent qu'un instant, et leurs teintes sont deja dans les autres.
+    /// </summary>
+    private static readonly string[] AccentParts =
+    {
+      SpriteRecolor.Body,
+      SpriteRecolor.Head,
+      SpriteRecolor.HeadNoHat,
+      SpriteRecolor.Hat,
+      SpriteRecolor.Bow
+    };
+
+    private string AccentLabel()
+    {
+      if (profile == null || !SpriteRecolor.TryParse(profile.Accent, out Color _))
+      {
+        // "AUTO" et non le code de la couleur deduite : la difference entre "je subis"
+        // et "j'ai choisi" est justement ce que cette ligne sert a montrer. La pastille
+        // dessinee a cote donne la couleur dans les deux cas.
+        return "AUTO";
+      }
+
+      return SpriteRecolor.ToHex(SpriteRecolor.TryParse(profile.Accent, out Color set)
+          ? set
+          : Color.White);
+    }
+
+    /// <summary>
+    /// Fait le tour des couleurs du personnage, AUTO compris.
+    ///
+    /// On repart de la couleur courante retrouvee dans la liste plutot que d'un index
+    /// garde de cote : la palette change des qu'on retouche un essai, et un index
+    /// survivant a ce changement designerait une autre teinte que celle affichee.
+    /// </summary>
+    private void CycleAccent(int direction)
+    {
+      List<Color> palette = SpriteRecolor.FinalPalette(profile, AccentParts);
+
+      // La liste parcourue est AUTO suivi de la palette : d'ou l'index zero reserve.
+      int current = 0;
+
+      if (SpriteRecolor.TryParse(profile.Accent, out Color set))
+      {
+        for (int i = 0; i < palette.Count; i++)
+        {
+          if (palette[i].PackedValue == set.PackedValue)
+          {
+            current = i + 1;
+            break;
+          }
+        }
+
+        // Couleur venue de la roue, absente du sprite : elle occupe un cran a elle, juste
+        // apres AUTO, sinon un appui a droite la ferait disparaitre sans retour possible.
+        if (current == 0)
+        {
+          palette.Insert(0, set);
+          current = 1;
+        }
+      }
+
+      int total = palette.Count + 1;
+      int next = ((current + direction) % total + total) % total;
+
+      profile.Accent = next == 0 ? "" : SpriteRecolor.ToHex(palette[next - 1]);
+      saved = false;
+
+      Sounds.ui_move1.Play(160f, 1f);
+    }
+
+    /// <summary>Ouvre la roue des couleurs pour une teinte absente du personnage.</summary>
+    private void PickAccent(MenuItem back)
+    {
+      ProfileData captured = profile;
+
+      Main.Add(new UIInputColor(back,
+          chosen =>
+          {
+            captured.Accent = SpriteRecolor.ToHex(chosen);
+            saved = false;
+          },
+          new Vector2(160f, 120f)));
     }
 
     private UIMenuRow MakeRow(int index, string label)
