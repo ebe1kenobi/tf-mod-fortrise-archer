@@ -19,6 +19,7 @@ namespace TFModFortRiseArcher
         typeof(MyProfilePortraits),
         typeof(MySameArcher),
         typeof(MyProfileAccents),
+        typeof(MyGamepadListener),
     ];
 
     // Permet a CustomName de constater que Profiles tient le rollcall et de laisser

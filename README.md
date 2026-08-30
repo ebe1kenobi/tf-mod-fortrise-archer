@@ -543,6 +543,15 @@ The profile always gets a **copy** of the configuration: the game's Options scre
 therefore cannot write into it by accident, and the global configuration is never
 altered.
 
+**Any pad can assign, not just the first one.** FortRise's capture screen — the
+`PRESS ANY BUTTON TO MAP` overlay — walks the pads, stops at the first *attached* one and
+reads only that. You could therefore enter the screen and move around with pad 2, and then
+press for nothing: the overlay sat there and never answered. The right test is not which
+pad is plugged in but **which pad is speaking**, because whoever is setting up a profile
+does it with the controller in their hands — and the screen has no other clue, precisely
+because a profile belongs to nobody until it is attached to a slot. When a specific pad
+*is* named, that path is already correct and is left alone.
+
 Both screens show `DASH LEFT`, `DASH RIGHT`, `POWER LEFT` and `POWER RIGHT` - four keys
 for two roles. The game has only ONE dodge action: the two dashes are poured back into
 it together, and the two power keys are read by the Power mod, which knows nothing of
