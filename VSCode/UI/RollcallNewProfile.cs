@@ -92,12 +92,11 @@ namespace TFModFortRiseArcher
     public static bool IsOpen { get; private set; }
 
     /// <summary>Les lignes, dans l'ordre d'affichage.</summary>
-    private enum Row { Name, Archer, Costume, PowerLB, PowerRB, Aura, Create, Count }
+    private enum Row { Name, Archer, Costume, PowerLB, PowerRB, Create, Count }
 
-    /// <summary>Les deux emplacements de pouvoir et l'habillage, quand Power est la.</summary>
+    /// <summary>Les deux emplacements de pouvoir, quand Power est la.</summary>
     private string power = "";
     private string power2 = "";
-    private string aura = "";
 
     public RollcallNewProfile(int playerIndex, Vector2 center, ProfileData editing = null,
         RollcallElement element = null) : base(center)
@@ -116,7 +115,6 @@ namespace TFModFortRiseArcher
         alt = editing.Costume == ProfileCostumes.Alt;
         power = editing.Power ?? "";
         power2 = editing.Power2 ?? "";
-        aura = editing.Aura ?? "";
         return;
       }
 
@@ -259,10 +257,6 @@ namespace TFModFortRiseArcher
         case Row.PowerRB:
           power2 = CyclePower(power2, step);
           break;
-
-        case Row.Aura:
-          CycleAura(step);
-          break;
       }
     }
 
@@ -300,43 +294,6 @@ namespace TFModFortRiseArcher
 
       Sounds.ui_move1.Play(160f);
       return position == 0 ? "" : ids[position - 1];
-    }
-
-    /// <summary>
-    /// Fait defiler les habillages.
-    ///
-    /// Pas de neutre ajoute ici, contrairement aux pouvoirs : le mod Power met deja
-    /// "suivre le pouvoir" en tete de sa propre liste.
-    /// </summary>
-    private void CycleAura(int step)
-    {
-      string[] ids = PowerImport.AuraIds();
-
-      if (ids.Length == 0)
-      {
-        Sounds.ui_invalid.Play(160f);
-        return;
-      }
-
-      int position = 0;
-
-      for (int i = 0; i < ids.Length; i++)
-      {
-        if (string.Equals(ids[i], aura, StringComparison.OrdinalIgnoreCase))
-        {
-          position = i;
-          break;
-        }
-      }
-
-      position = (position + step % ids.Length + ids.Length) % ids.Length;
-
-      // Le neutre s'enregistre comme la chaine vide : un profil ecrit avant que cette
-      // rubrique existe et un profil remis sur "suivre le pouvoir" doivent donner le
-      // meme fichier.
-      aura = position == 0 ? "" : ids[position];
-
-      Sounds.ui_move1.Play(160f);
     }
 
     private void Confirm()
@@ -425,11 +382,6 @@ namespace TFModFortRiseArcher
           profile.Power2 = power2;
         }
 
-        if (PowerImport.AuraAvailable)
-        {
-          profile.Aura = aura;
-        }
-
         ProfileStorage.Save();
 
         // Le profil est ATTRIBUE dans la foulee a celui qui vient de le creer : c'est
@@ -480,14 +432,11 @@ namespace TFModFortRiseArcher
       // complete : les cacher ferait croire qu'elles n'existent pas, alors qu'il suffit
       // d'installer un mod pour les avoir.
       bool hasPower = PowerImport.Available;
-      bool hasAura = PowerImport.AuraAvailable;
 
       DrawRow(Row.PowerLB, "POWER LB",
           hasPower ? PowerLabel(power) : NeedsPower, ref y, hasPower);
       DrawRow(Row.PowerRB, "POWER RB",
           hasPower ? PowerLabel(power2) : NeedsPower, ref y, hasPower);
-      DrawRow(Row.Aura, "AURA",
-          hasAura ? AuraLabel(aura) : NeedsPower, ref y, hasAura);
 
       DrawRow(Row.Create, editing != null ? "SAVE" : "CREATE", "", ref y);
 
@@ -508,20 +457,6 @@ namespace TFModFortRiseArcher
       return string.IsNullOrEmpty(powerId)
           ? "DEFAULT"
           : PowerImport.TitleOf(powerId).ToUpperInvariant();
-    }
-
-    /// <summary>
-    /// Libelle de l'habillage, ou "NONE" quand rien n'est choisi.
-    ///
-    /// Il affichait "FROM POWER", ce qui etait vrai tant qu'un pouvoir declarait son
-    /// propre halo. Ils n'en declarent plus - seul ce reglage donne une aura - donc
-    /// une fiche qui ne choisit rien ne brule pas.
-    /// </summary>
-    private static string AuraLabel(string auraId)
-    {
-      return string.IsNullOrEmpty(auraId)
-          ? "NONE"
-          : PowerImport.AuraTitleOf(auraId).ToUpperInvariant();
     }
 
     private void DrawRow(Row which, string label, string value, ref float y,

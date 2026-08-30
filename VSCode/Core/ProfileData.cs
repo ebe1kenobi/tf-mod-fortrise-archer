@@ -73,20 +73,6 @@ namespace TFModFortRiseArcher
     public string Power2 { get; set; } = "";
 
     /// <summary>
-    /// Habillage du halo, par son identifiant ("Gold", "Violet"...), ou vide pour
-    /// garder celui que le pouvoir impose.
-    ///
-    /// Un SEUL habillage pour les deux pouvoirs, et non un par emplacement : le halo
-    /// est porte par l'archer, pas par la gachette. En donner un a chaque emplacement
-    /// obligerait a en changer au moment ou l'on presse - un clignotement, et plus
-    /// aucun moyen de reconnaitre un adversaire a son aura.
-    ///
-    /// Vide par defaut, comme les pouvoirs : un profil qui ne choisit rien garde
-    /// exactement l'apparence qu'il avait avant que cette liste existe.
-    /// </summary>
-    public string Aura { get; set; } = "";
-
-    /// <summary>
     /// Qui pilote cet archer : la chaine vide pour un humain, sinon le type d'un agent
     /// installe ("Jimmy").
     ///

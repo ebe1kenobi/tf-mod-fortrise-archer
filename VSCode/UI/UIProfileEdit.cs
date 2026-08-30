@@ -118,18 +118,6 @@ namespace TFModFortRiseArcher
       power2Row.InactiveText = () => NeedsPower;
       rows.Add(power2Row);
 
-      // L'habillage du halo, sous les deux pouvoirs : c'est l'archer qui le porte, pas
-      // la gachette, donc un seul pour les deux. Le mettre ici plutot qu'avec les
-      // couleurs le range avec ce dont il depend.
-      UIMenuRow auraRow = MakeRow(rows.Count, "AURA");
-      auraRow.RightText = () => AuraLabel(profile.Aura);
-      auraRow.OnLeft = () => CycleAura(-1);
-      auraRow.OnRight = () => CycleAura(1);
-      auraRow.OnConfirmed = () => CycleAura(1);
-      auraRow.IsInactive = () => !PowerImport.AuraAvailable;
-      auraRow.InactiveText = () => NeedsPower;
-      rows.Add(auraRow);
-
       // La musique de victoire, et non un son de plus : elle remplace la piste de fin
       // de manche au lieu de se jouer par-dessus, elle n'a donc rien a faire dans
       // l'ecran des sons - ou elle aurait pourtant sa case WIN juste a cote.
@@ -299,55 +287,6 @@ namespace TFModFortRiseArcher
       position = (position + direction % count + count) % count;
 
       profile.Ai = position == 0 ? "" : types[position - 1];
-
-      Sounds.ui_move1.Play(160f, 1f);
-    }
-
-    /// <summary>
-    /// Libelle de l'habillage, ou "NONE" quand rien n'est choisi.
-    ///
-    /// Il affichait "FROM POWER", ce qui etait vrai tant qu'un pouvoir declarait son
-    /// propre halo. Ils n'en declarent plus - seul ce reglage donne une aura - donc
-    /// une fiche qui ne choisit rien ne brule pas.
-    /// </summary>
-    private static string AuraLabel(string auraId)
-    {
-      return string.IsNullOrEmpty(auraId)
-          ? "NONE"
-          : PowerImport.AuraTitleOf(auraId).ToUpperInvariant();
-    }
-
-    /// <summary>
-    /// Fait defiler les habillages, avec "suivre le pouvoir" comme premiere entree.
-    ///
-    /// Le mod Power met deja ce neutre en tete de sa propre liste : on ne le rajoute
-    /// donc pas ici, contrairement aux pouvoirs, dont la liste ne contient que des
-    /// pouvoirs.
-    /// </summary>
-    private void CycleAura(int direction)
-    {
-      string[] ids = PowerImport.AuraIds();
-      if (ids.Length == 0)
-      {
-        return;
-      }
-
-      int position = 0;
-      for (int i = 0; i < ids.Length; i++)
-      {
-        if (string.Equals(ids[i], profile.Aura, StringComparison.OrdinalIgnoreCase))
-        {
-          position = i;
-          break;
-        }
-      }
-
-      position = (position + direction % ids.Length + ids.Length) % ids.Length;
-
-      // Le neutre est enregistre comme la chaine vide : un profil ecrit avant que
-      // cette rubrique existe, et un profil remis sur "suivre le pouvoir", doivent
-      // donner le meme fichier.
-      profile.Aura = position == 0 ? "" : ids[position];
 
       Sounds.ui_move1.Play(160f, 1f);
     }

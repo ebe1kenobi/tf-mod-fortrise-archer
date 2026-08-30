@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace TFModFortRiseArcher;
 
-public class ApiImplementation : IProfilesModApi, IProfilesRosterApi, IProfilesPowerApi, IProfilesPower2Api, IProfilesPowerKeysApi, IProfilesAuraApi
+public class ApiImplementation : IProfilesModApi, IProfilesRosterApi, IProfilesPowerApi, IProfilesPower2Api, IProfilesPowerKeysApi
 {
   /// <summary>
   /// Les touches choisies pour le pouvoir de cet emplacement. Tableau vide quand le
@@ -43,15 +43,6 @@ public class ApiImplementation : IProfilesModApi, IProfilesRosterApi, IProfilesP
   public string GetPlayerPower2(int playerIndex)
   {
     return ProfileAssignment.Get(playerIndex)?.Power2 ?? "";
-  }
-
-  /// <summary>
-  /// L'habillage du halo. Un seul pour les deux pouvoirs : le halo est porte par
-  /// l'archer, pas par la gachette.
-  /// </summary>
-  public string GetPlayerAura(int playerIndex)
-  {
-    return ProfileAssignment.Get(playerIndex)?.Aura ?? "";
   }
 
   // En dur pour l'instant : des que le mod est charge, il tient le rollcall. Le jour
