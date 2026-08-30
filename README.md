@@ -159,7 +159,6 @@ virtual keyboard; `Alt` on a row deletes the profile.
 | `COSTUME` | Normal or alternative costume. Greyed out if the archer has no alternative. |
 | `POWER LB` | Left trigger power, on the arrows. |
 | `POWER RB` | Right trigger power, same rule. |
-| `AURA` | Look of the halo. |
 | `VICTORY MUSIC` | End-of-round music when this profile wins. The arrows cycle the game's tracks, Confirm opens the list of dropped files. |
 | `SOUNDS` | Sounds per event. |
 | `IMAGES` | Personal portraits. |
@@ -211,18 +210,19 @@ A power is recorded by its **identifier** and not by its rank: a profile keeps i
 choice even if Power adds or removes some in between. An identifier that has become
 unknown is shown as-is and behaves like `DEFAULT`.
 
-`AURA` sits right under them and is the **look** of the halo, taken from a list of its
-own: a power fixes an appearance by default, and a profile can lay another over it. One
-aura for both slots, because the halo is worn by the archer and not by the trigger -
-one per slot would have meant it changing the moment you press, which is a flicker and
-the end of recognising an opponent by their aura.
+There used to be an `AURA` row under them, choosing the look of the halo. **It is gone,
+and so is the notion.** An aura was a sheet row, therefore a player preference, carried
+from one mod to the other by four interop interfaces. It goes back to being what it
+should have stayed: an **effect of the power**, decided inside Power. A notion you remove
+has to leave the *contracts* before it leaves the code, or it comes back through the
+caller - so the interfaces went with it.
 
-The dependency is **optional on both sides**: without Power the three rows stay, greyed
-on `NEEDS POWER MOD`, and nothing else changes; without Archer, Power gives everyone its
+The dependency is **optional on both sides**: without Power the two rows stay, greyed on
+`NEEDS POWER MOD`, and nothing else changes; without Archer, Power gives everyone its
 default powers. Neither mod references the other at compile time.
 
-Each addition goes into an interface of its own - `IProfilesPower2Api`,
-`IProfilesAuraApi` - and never as an extra member on one already published: the interop
+Each addition goes into an interface of its own - `IProfilesPowerApi`,
+`IProfilesPower2Api` - and never as an extra member on one already published: the interop
 builds its proxy on the **shape** of the members, so a caller declaring a member absent
 from the installed version gets nothing at all, not even the members that do exist.
 
@@ -656,7 +656,6 @@ Everything else lives in **interfaces of its own**, each to be asked for separat
 | `IProfilesRosterApi` | `GetProfileNames()`, `AssignProfile(int, string)`, `GetProfileArcher(string)`, `IsProfileAlt(string)` | The profile list, for mods composing their own roster. |
 | `IProfilesPowerApi` | `GetPlayerPower(int)` | Left trigger power, or empty. |
 | `IProfilesPower2Api` | `GetPlayerPower2(int)` | Right trigger power, or empty. |
-| `IProfilesAuraApi` | `GetPlayerAura(int)` | Halo look, or empty. |
 | `IProfilesPowerKeysApi` | the profile's power keys | Read by the Power mod. |
 
 One interface per addition, and never an extra member on an interface already published:
