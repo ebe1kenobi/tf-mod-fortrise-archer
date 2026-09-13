@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -55,6 +56,11 @@ namespace TFModFortRiseArcher
         return "BUILD FAILED";
       }
 
+      // Toujours en x1 : un mod exporte se charge sans la forge, donc sans personne pour
+      // confier a Upscale une texture plus fine qu'un sprite du jeu. Un dessin fin y
+      // perd son detail mais garde la taille d'un archer.
+      ForgeResolution.Fit(art, 1);
+
       try
       {
         string root = DirOf(design);
@@ -63,33 +69,12 @@ namespace TFModFortRiseArcher
 
         Directory.CreateDirectory(root);
 
-        WritePng(art.Body, sprites, "player", name + ".png");
-        WritePng(art.BodyRed, sprites, "player", name + "_red.png");
-        WritePng(art.BodyBlue, sprites, "player", name + "_blue.png");
+        foreach (Piece piece in Pieces(art, name))
+        {
+          WritePng(piece.Image, sprites, piece.Folder, piece.File);
+        }
 
-        WritePng(art.Corpse, sprites, "player/corpses", name + "-normal.png");
-        WritePng(art.CorpseRed, sprites, "player/corpses", name + "-redTeam.png");
-        WritePng(art.CorpseBlue, sprites, "player/corpses", name + "-blueTeam.png");
-        WritePng(art.CorpseFlash, sprites, "player/corpses", name + "-flash.png");
-
-        WritePng(art.HeadNoHat, sprites, "player/head", name + "NoHat.png");
-        WritePng(art.HeadNoHatRed, sprites, "player/head", name + "NoHat_red.png");
-        WritePng(art.HeadNoHatBlue, sprites, "player/head", name + "NoHat_blue.png");
-
-        WritePng(art.HeadNormal, sprites, "player/head", name + "Normal.png");
-        WritePng(art.HeadNormalRed, sprites, "player/head", name + "Normal_red.png");
-        WritePng(art.HeadNormalBlue, sprites, "player/head", name + "Normal_blue.png");
-
-        WritePng(art.HeadCrown, sprites, "player/head", name + "Crown.png");
-        WritePng(art.HeadCrownRed, sprites, "player/head", name + "Crown_red.png");
-        WritePng(art.HeadCrownBlue, sprites, "player/head", name + "Crown_blue.png");
-
-        WritePng(art.Statue, sprites, "player/statues", name + ".png");
-        WritePng(art.PortraitNotJoined, sprites, "portraits", "notJoined" + name + ".png");
-        WritePng(art.PortraitJoined, sprites, "portraits", "joined" + name + ".png");
-        WritePng(art.PortraitWin, sprites, "portraits", "win" + name + ".png");
-        WritePng(art.PortraitLose, sprites, "portraits", "lose" + name + ".png");
-
+        // Les pieces reprises au jeu restent en x1 : elles n'ont pas de version HD.
         WritePng(art.Bow, sprites, "player", name + "Bow.png");
         WritePng(art.BowRed, sprites, "player", name + "Bow_red.png");
         WritePng(art.BowBlue, sprites, "player", name + "Bow_blue.png");
@@ -97,16 +82,7 @@ namespace TFModFortRiseArcher
         WritePng(art.Gem, sprites, "pickups", name + "Gem.png");
         WritePng(art.MenuGem, sprites, "portraits", "gem" + name + ".png");
 
-        // Le chapeau est facultatif : son absence est un choix, pas une piece
-        // manquante. L'ecrire sans garde ferait trois erreurs au journal a chaque
-        // export d'archer tete nue - c'est-a-dire presque a chaque fois.
-        if (art.Hat != null)
-        {
-          WritePng(art.Hat, sprites, "player/hat", name + ".png");
-          WritePng(art.HatRed, sprites, "player/hat", name + "_red.png");
-          WritePng(art.HatBlue, sprites, "player/hat", name + "_blue.png");
-        }
-
+        WriteHd(design, root);
         WriteVoice(design, root);
         WriteMusic(design, root);
 
@@ -117,7 +93,7 @@ namespace TFModFortRiseArcher
 
         WriteText(Path.Combine(gameData, "archerData.xml"), ArcherXml(design));
         WriteText(Path.Combine(spriteData, "spriteData.xml"),
-            SpriteXml(design, art.Frame, art.HasHead));
+            SpriteXml(design, art));
         WriteText(Path.Combine(spriteData, "corpseSpriteData.xml"), CorpseXml(design, art.Frame));
         WriteText(Path.Combine(spriteData, "menuSpriteData.xml"), MenuXml(design));
 
@@ -135,6 +111,155 @@ namespace TFModFortRiseArcher
         Log.Error($"[Forge] export de {design.Name} impossible : {e}");
         return "WRITE FAILED";
       }
+    }
+
+    // ------------------------------------------------------------------
+    // Planches, et leurs versions HD
+    // ------------------------------------------------------------------
+
+    /// <summary>Une planche qui suit la finesse du dessin, et sa place dans le mod.</summary>
+    private readonly record struct Piece(ForgeImage Image, string Folder, string File, string Atlas);
+
+    /// <summary>
+    /// Les planches qui suivent la finesse du dessin, une seule liste pour la version x1
+    /// et les versions HD : deux listes finiraient par diverger, et une planche oubliee
+    /// dans l'une resterait en x1 au milieu d'un archer en x2.
+    ///
+    /// Les portraits vont dans l'atlas des menus, le reste dans l'atlas principal :
+    /// c'est la que le chargeur d'archers de FortRise les range.
+    /// </summary>
+    private static List<Piece> Pieces(ForgeArt art, string name)
+    {
+      var pieces = new List<Piece>
+      {
+        new(art.Body, "player", name + ".png", "Atlas"),
+        new(art.BodyRed, "player", name + "_red.png", "Atlas"),
+        new(art.BodyBlue, "player", name + "_blue.png", "Atlas"),
+
+        new(art.Corpse, "player/corpses", name + "-normal.png", "Atlas"),
+        new(art.CorpseRed, "player/corpses", name + "-redTeam.png", "Atlas"),
+        new(art.CorpseBlue, "player/corpses", name + "-blueTeam.png", "Atlas"),
+        new(art.CorpseFlash, "player/corpses", name + "-flash.png", "Atlas"),
+
+        new(art.HeadNoHat, "player/head", name + "NoHat.png", "Atlas"),
+        new(art.HeadNoHatRed, "player/head", name + "NoHat_red.png", "Atlas"),
+        new(art.HeadNoHatBlue, "player/head", name + "NoHat_blue.png", "Atlas"),
+
+        new(art.HeadNormal, "player/head", name + "Normal.png", "Atlas"),
+        new(art.HeadNormalRed, "player/head", name + "Normal_red.png", "Atlas"),
+        new(art.HeadNormalBlue, "player/head", name + "Normal_blue.png", "Atlas"),
+
+        new(art.HeadCrown, "player/head", name + "Crown.png", "Atlas"),
+        new(art.HeadCrownRed, "player/head", name + "Crown_red.png", "Atlas"),
+        new(art.HeadCrownBlue, "player/head", name + "Crown_blue.png", "Atlas"),
+
+        new(art.Statue, "player/statues", name + ".png", "Atlas"),
+        new(art.PortraitNotJoined, "portraits", "notJoined" + name + ".png", "MenuAtlas"),
+        new(art.PortraitJoined, "portraits", "joined" + name + ".png", "MenuAtlas"),
+        new(art.PortraitWin, "portraits", "win" + name + ".png", "MenuAtlas"),
+        new(art.PortraitLose, "portraits", "lose" + name + ".png", "MenuAtlas")
+      };
+
+      // Le chapeau est facultatif : son absence est un choix, pas une piece
+      // manquante. L'ecrire sans garde ferait trois erreurs au journal a chaque
+      // export d'archer tete nue - c'est-a-dire presque a chaque fois.
+      if (art.Hat != null)
+      {
+        pieces.Add(new(art.Hat, "player/hat", name + ".png", "Atlas"));
+        pieces.Add(new(art.HatRed, "player/hat", name + "_red.png", "Atlas"));
+        pieces.Add(new(art.HatBlue, "player/hat", name + "_blue.png", "Atlas"));
+      }
+
+      return pieces;
+    }
+
+    /// <summary>
+    /// Les versions HD d'un dessin fin : une par finesse, de x2 jusqu'a celle du dessin.
+    ///
+    /// **Un mod exporte n'a pas de code**, donc personne pour fabriquer ses planches a la
+    /// finesse de la session comme le fait l'essai en jeu. On les fabrique donc toutes
+    /// d'avance : la version x1 a sa place ordinaire, que FortRise charge et qui garde la
+    /// taille d'un archer sans Upscale ; les autres sous Content/Upscale, avec le fichier
+    /// hd.xml qui les decrit. Upscale y prend la plus fine qui tient dans son rendu.
+    ///
+    /// Les tailles d'images y sont en TEXELS, les origines ne sont pas repetees : celles
+    /// de la version x1 sont deja en pixels du jeu, ce qu'Upscale attend.
+    /// </summary>
+    private static void WriteHd(ForgeDesign design, string root)
+    {
+      string dir = Path.Combine(root, "Content", "Upscale");
+
+      // L'export se rejoue : un dessin repasse en x1 ne doit pas garder ses anciennes
+      // versions HD, qu'Upscale continuerait de mettre en place.
+      if (Directory.Exists(dir))
+      {
+        Directory.Delete(dir, true);
+      }
+
+      int scale = design.ArtScaleOrOne;
+
+      if (scale <= 1)
+      {
+        return;
+      }
+
+      string name = design.Name;
+      var xml = new StringBuilder();
+
+      xml.AppendLine("<Upscale>");
+      xml.AppendLine();
+      xml.AppendLine("  <!--");
+      xml.AppendLine("    Versions HD de cet archer, lues par le mod Upscale : il retient la plus");
+      xml.AppendLine("    fine qui tient dans son rendu, et laisse la version x1 sinon. Les tailles");
+      xml.AppendLine("    d'images sont en texels de chaque version ; les origines restent celles");
+      xml.AppendLine("    de spriteData.xml, en pixels du jeu. Produit par la forge du mod Archer.");
+      xml.AppendLine("  -->");
+
+      for (int factor = 2; factor <= scale; factor++)
+      {
+        ForgeArt art = ForgeResolution.Fit(ForgeBuild.Build(design), factor);
+
+        if (art == null)
+        {
+          Log.Error($"[Forge] {name} : version x{factor} impossible a fabriquer");
+          continue;
+        }
+
+        string hd = $"Content/Upscale/x{factor}/sprites";
+        string sprites = Path.Combine(root, "Content", "Upscale", "x" + factor, "sprites");
+
+        xml.AppendLine();
+        xml.AppendLine($"  <Set factor=\"{factor}\">");
+
+        foreach (Piece piece in Pieces(art, name))
+        {
+          if (piece.Image == null)
+          {
+            continue;
+          }
+
+          WritePng(piece.Image, sprites, piece.Folder, piece.File);
+
+          xml.AppendLine($"    <Texture atlas=\"{piece.Atlas}\""
+                         + $" path=\"Content/Atlas/sprites/{piece.Folder}/{piece.File}\""
+                         + $" hd=\"{hd}/{piece.Folder}/{piece.File}\"/>");
+        }
+
+        string frame = $"frameWidth=\"{art.Frame.Width}\" frameHeight=\"{art.Frame.Height}\"";
+
+        foreach (string id in new[] { name, name + "NoHat", name + "Normal", name + "Crown" })
+        {
+          xml.AppendLine($"    <Sprite data=\"Main\" id=\"{id}\" {frame}/>");
+        }
+
+        xml.AppendLine($"    <Sprite data=\"Corpse\" id=\"{name}Corpse\" {frame}/>");
+        xml.AppendLine("  </Set>");
+      }
+
+      xml.AppendLine();
+      xml.AppendLine("</Upscale>");
+
+      WriteText(Path.Combine(dir, "hd.xml"), xml.ToString());
     }
 
     // ------------------------------------------------------------------
@@ -392,8 +517,10 @@ namespace TFModFortRiseArcher
       return xml.ToString();
     }
 
-    private static string SpriteXml(ForgeDesign design, ForgeFrame frame, bool hasHead)
+    private static string SpriteXml(ForgeDesign design, ForgeArt art)
     {
+      ForgeFrame frame = art.Frame;
+      bool hasHead = art.HasHead;
       string name = design.Name;
       var xml = new StringBuilder();
 
@@ -452,7 +579,7 @@ namespace TFModFortRiseArcher
       // archer a tete exporte sortirait avec les hauteurs relevees sur les planches
       // Broforce, qui n'ont rien a voir avec l'ancre de son cadre.
       xml.AppendLine("    <HeadYOrigins>"
-                     + string.Join(",", ForgeSlots.HeadYOrigins(design, hasHead, frame.OriginY))
+                     + string.Join(",", art.HeadYOrigins(design))
                      + "</HeadYOrigins>");
       xml.AppendLine("  </sprite_string>");
       xml.AppendLine();

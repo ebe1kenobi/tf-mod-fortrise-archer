@@ -81,6 +81,11 @@ namespace TFModFortRiseArcher
         return "BUILD FAILED";
       }
 
+      // Assemble a la finesse du dessin, ramene a celle que le jeu accepte dans cette
+      // session : x1 sans Upscale, la finesse du rendu avec. Voir ForgeResolution.
+      ForgeResolution.Fit(art, ForgeResolution.Target(art.ArtScale));
+      int t = art.Texel;
+
       try
       {
         IModRegistry registry = TFModFortRiseArcherModule.Instance.Context.Registry;
@@ -89,28 +94,35 @@ namespace TFModFortRiseArcher
         string prefix = $"forge/{design.Name}/{generation}/";
         string name = design.Name;
 
+        if (art.ArtScale > 1)
+        {
+          Log.Info($"[Forge] {name} : dessin en x{art.ArtScale}, planches en x{t}");
+        }
+
         // --- textures ---
 
-        ISubtextureEntry body = Texture(registry, prefix + "body", art.Body);
-        ISubtextureEntry bodyRed = Texture(registry, prefix + "body_red", art.BodyRed);
-        ISubtextureEntry bodyBlue = Texture(registry, prefix + "body_blue", art.BodyBlue);
+        ISubtextureEntry body = Texture(registry, prefix + "body", art.Body, texel: t);
+        ISubtextureEntry bodyRed = Texture(registry, prefix + "body_red", art.BodyRed, texel: t);
+        ISubtextureEntry bodyBlue = Texture(registry, prefix + "body_blue", art.BodyBlue, texel: t);
 
-        ISubtextureEntry corpse = Texture(registry, prefix + "corpse", art.Corpse);
-        ISubtextureEntry corpseRed = Texture(registry, prefix + "corpse_red", art.CorpseRed);
-        ISubtextureEntry corpseBlue = Texture(registry, prefix + "corpse_blue", art.CorpseBlue);
-        ISubtextureEntry corpseFlash = Texture(registry, prefix + "corpse_flash", art.CorpseFlash);
+        ISubtextureEntry corpse = Texture(registry, prefix + "corpse", art.Corpse, texel: t);
+        ISubtextureEntry corpseRed = Texture(registry, prefix + "corpse_red", art.CorpseRed, texel: t);
+        ISubtextureEntry corpseBlue = Texture(registry, prefix + "corpse_blue", art.CorpseBlue, texel: t);
+        ISubtextureEntry corpseFlash = Texture(registry, prefix + "corpse_flash", art.CorpseFlash, texel: t);
 
-        ISubtextureEntry headNoHat = Texture(registry, prefix + "head_nohat", art.HeadNoHat);
-        ISubtextureEntry headNoHatRed = Texture(registry, prefix + "head_nohat_red", art.HeadNoHatRed);
-        ISubtextureEntry headNoHatBlue = Texture(registry, prefix + "head_nohat_blue", art.HeadNoHatBlue);
+        ISubtextureEntry headNoHat = Texture(registry, prefix + "head_nohat", art.HeadNoHat, texel: t);
+        ISubtextureEntry headNoHatRed = Texture(registry, prefix + "head_nohat_red", art.HeadNoHatRed, texel: t);
+        ISubtextureEntry headNoHatBlue = Texture(registry, prefix + "head_nohat_blue", art.HeadNoHatBlue, texel: t);
 
-        ISubtextureEntry headNormal = Texture(registry, prefix + "head_normal", art.HeadNormal);
-        ISubtextureEntry headNormalRed = Texture(registry, prefix + "head_normal_red", art.HeadNormalRed);
-        ISubtextureEntry headNormalBlue = Texture(registry, prefix + "head_normal_blue", art.HeadNormalBlue);
+        ISubtextureEntry headNormal = Texture(registry, prefix + "head_normal", art.HeadNormal, texel: t);
+        ISubtextureEntry headNormalRed = Texture(registry, prefix + "head_normal_red", art.HeadNormalRed, texel: t);
+        ISubtextureEntry headNormalBlue = Texture(registry, prefix + "head_normal_blue", art.HeadNormalBlue, texel: t);
 
-        ISubtextureEntry headCrown = Texture(registry, prefix + "head_crown", art.HeadCrown);
-        ISubtextureEntry headCrownRed = Texture(registry, prefix + "head_crown_red", art.HeadCrownRed);
-        ISubtextureEntry headCrownBlue = Texture(registry, prefix + "head_crown_blue", art.HeadCrownBlue);
+        ISubtextureEntry headCrown = Texture(registry, prefix + "head_crown", art.HeadCrown, texel: t);
+        ISubtextureEntry headCrownRed = Texture(registry, prefix + "head_crown_red", art.HeadCrownRed, texel: t);
+        ISubtextureEntry headCrownBlue = Texture(registry, prefix + "head_crown_blue", art.HeadCrownBlue, texel: t);
+
+        // Les pieces reprises au jeu restent en x1 : elles sont lues dans l'atlas.
         ISubtextureEntry bow = Texture(registry, prefix + "bow", art.Bow);
         ISubtextureEntry bowRed = Texture(registry, prefix + "bow_red", art.BowRed);
         ISubtextureEntry bowBlue = Texture(registry, prefix + "bow_blue", art.BowBlue);
@@ -124,24 +136,24 @@ namespace TFModFortRiseArcher
         // --- sprites ---
 
         ISpriteContainerEntry bodySprite = registry.Sprites.RegisterSprite(
-            name, BodyConfig(design, body, bodyRed, bodyBlue, art.HasHead, art.Frame));
+            name, BodyConfig(design, body, bodyRed, bodyBlue, art));
 
         // Trois planches et non une : le jeu choisit celle qu'il montre selon le
         // couvre-chef, et c'est ainsi qu'un chapeau s'envole sans emmener la tete.
         ISpriteContainerEntry headNoHatSprite = registry.Sprites.RegisterSprite(
-            name + "HeadNoHat", HeadConfig(headNoHat, headNoHatRed, headNoHatBlue, art.Frame));
+            name + "HeadNoHat", HeadConfig(headNoHat, headNoHatRed, headNoHatBlue, art));
 
         ISpriteContainerEntry headNormalSprite = registry.Sprites.RegisterSprite(
-            name + "HeadNormal", HeadConfig(headNormal, headNormalRed, headNormalBlue, art.Frame));
+            name + "HeadNormal", HeadConfig(headNormal, headNormalRed, headNormalBlue, art));
 
         ISpriteContainerEntry headCrownSprite = registry.Sprites.RegisterSprite(
-            name + "HeadCrown", HeadConfig(headCrown, headCrownRed, headCrownBlue, art.Frame));
+            name + "HeadCrown", HeadConfig(headCrown, headCrownRed, headCrownBlue, art));
 
         ISpriteContainerEntry bowSprite = registry.Sprites.RegisterSprite(
             name + "Bow", BowConfig(bow, bowRed, bowBlue));
 
         ICorpseSpriteContainerEntry corpseSprite = registry.Sprites.RegisterCorpseSprite(
-            name + "Corpse", CorpseConfig(corpse, corpseRed, corpseBlue, corpseFlash, art.Frame));
+            name + "Corpse", CorpseConfig(corpse, corpseRed, corpseBlue, corpseFlash, art));
 
         ISpriteContainerEntry gemSprite = registry.Sprites.RegisterSprite(
             "Gem" + name, GemConfig(gem));
@@ -187,15 +199,15 @@ namespace TFModFortRiseArcher
           },
           Portraits = new PortraitInfo
           {
-            NotJoined = Texture(registry, prefix + "notjoined", art.PortraitNotJoined),
-            Joined = Texture(registry, prefix + "joined", art.PortraitJoined),
-            Win = Texture(registry, prefix + "win", art.PortraitWin),
-            Lose = Texture(registry, prefix + "lose", art.PortraitLose)
+            NotJoined = Texture(registry, prefix + "notjoined", art.PortraitNotJoined, texel: t),
+            Joined = Texture(registry, prefix + "joined", art.PortraitJoined, texel: t),
+            Win = Texture(registry, prefix + "win", art.PortraitWin, texel: t),
+            Lose = Texture(registry, prefix + "lose", art.PortraitLose, texel: t)
           },
           Statue = new StatueInfo
           {
-            Image = Texture(registry, prefix + "statue", art.Statue),
-            Glow = Texture(registry, prefix + "statue_glow", art.Statue)
+            Image = Texture(registry, prefix + "statue", art.Statue, texel: t),
+            Glow = Texture(registry, prefix + "statue_glow", art.Statue, texel: t)
           },
           Gems = new GemInfo
           {
@@ -551,9 +563,9 @@ namespace TFModFortRiseArcher
 
       return new HatInfo
       {
-        Normal = Texture(registry, prefix + "hat", art.Hat),
-        Red = Texture(registry, prefix + "hat_red", art.HatRed),
-        Blue = Texture(registry, prefix + "hat_blue", art.HatBlue)
+        Normal = Texture(registry, prefix + "hat", art.Hat, texel: art.Texel),
+        Red = Texture(registry, prefix + "hat_red", art.HatRed, texel: art.Texel),
+        Blue = Texture(registry, prefix + "hat_blue", art.HatBlue, texel: art.Texel)
       };
     }
 
@@ -561,7 +573,8 @@ namespace TFModFortRiseArcher
         IModRegistry registry,
         string id,
         ForgeImage image,
-        SubtextureAtlasDestination destination = SubtextureAtlasDestination.Atlas)
+        SubtextureAtlasDestination destination = SubtextureAtlasDestination.Atlas,
+        int texel = 1)
     {
       if (image == null)
       {
@@ -572,30 +585,53 @@ namespace TFModFortRiseArcher
       // il en a besoin, et c'est lui qui decide quand. Poser la texture tout de suite
       // marcherait aussi, mais ferait une texture morte a chaque enregistrement
       // avorte.
-      return registry.Subtextures.RegisterTexture(id, () => image.ToSubtexture(), destination);
+      return registry.Subtextures.RegisterTexture(id, () => Made(image, texel), destination);
+    }
+
+    /// <summary>
+    /// La texture d'une planche, confiee a Upscale quand elle est plus fine qu'un
+    /// sprite du jeu.
+    ///
+    /// Au moment meme ou elle nait : c'est le seul endroit ou l'on tient a la fois
+    /// l'objet que le jeu dessinera et la finesse a laquelle il a ete fabrique.
+    /// </summary>
+    private static Subtexture Made(ForgeImage image, int texel)
+    {
+      Subtexture made = image.ToSubtexture();
+
+      if (texel > 1)
+      {
+        UpscaleImport.MarkHd(made.Texture2D, texel);
+      }
+
+      return made;
     }
 
     private static SpriteConfiguration<string> BodyConfig(
         ForgeDesign design,
-        ISubtextureEntry texture, ISubtextureEntry red, ISubtextureEntry blue, bool hasHead,
-        ForgeFrame frame)
+        ISubtextureEntry texture, ISubtextureEntry red, ISubtextureEntry blue, ForgeArt art)
     {
+      bool hasHead = art.HasHead;
+
       return new SpriteConfiguration<string>
       {
         Texture = texture,
         RedTexture = red,
         BlueTexture = blue,
-        FrameWidth = frame.Width,
-        FrameHeight = frame.Height,
-        OriginX = frame.OriginX,
-        OriginY = frame.OriginY,
+
+        // La decoupe en texels, l'ancre en pixels du jeu : c'est ce qu'Upscale attend
+        // d'une texture fine, et en x1 les deux se confondent. Voir IUpscaleHdApi.
+        FrameWidth = art.Frame.Width,
+        FrameHeight = art.Frame.Height,
+        OriginX = art.OriginX,
+        OriginY = art.OriginY,
         X = 0,
         Y = 8,
 
         // Obligatoire, et indexe sans borne par l'image courante du corps. Voir
         // ForgeSlots.HeadYOrigins : un tableau trop court fait tomber le jeu en plein
         // match, pas au chargement.
-        HeadYOrigins = ForgeSlots.HeadYOrigins(design, hasHead, frame.OriginY),
+        HeadYOrigins = art.HeadYOrigins(design),
 
         // La tete est dessinee dans le corps : la masquer pendant la glissade
         // d'esquive evite d'en poser une seconde par-dessus. C'est ce que font les
@@ -644,17 +680,17 @@ namespace TFModFortRiseArcher
     /// seul, qui decide de la hauteur de la tete - voir ForgeSlots.HeadYOrigins.
     /// </summary>
     private static SpriteConfiguration<string> HeadConfig(
-        ISubtextureEntry texture, ISubtextureEntry red, ISubtextureEntry blue, ForgeFrame frame)
+        ISubtextureEntry texture, ISubtextureEntry red, ISubtextureEntry blue, ForgeArt art)
     {
       return new SpriteConfiguration<string>
       {
         Texture = texture,
         RedTexture = red,
         BlueTexture = blue,
-        FrameWidth = frame.Width,
-        FrameHeight = frame.Height,
-        OriginX = frame.OriginX,
-        OriginY = frame.OriginY,
+        FrameWidth = art.Frame.Width,
+        FrameHeight = art.Frame.Height,
+        OriginX = art.OriginX,
+        OriginY = art.OriginY,
         X = 0,
         Y = 8,
         Animations = new[]
@@ -697,7 +733,7 @@ namespace TFModFortRiseArcher
 
     private static SpriteConfiguration<string> CorpseConfig(
         ISubtextureEntry texture, ISubtextureEntry red, ISubtextureEntry blue, ISubtextureEntry flash,
-        ForgeFrame frame)
+        ForgeArt art)
     {
       return new SpriteConfiguration<string>
       {
@@ -705,8 +741,8 @@ namespace TFModFortRiseArcher
         RedTeam = red,
         BlueTeam = blue,
         Flash = flash,
-        FrameWidth = frame.Width,
-        FrameHeight = frame.Height,
+        FrameWidth = art.Frame.Width,
+        FrameHeight = art.Frame.Height,
         Animations = new[]
         {
           Anim("ground", 0),

@@ -174,7 +174,26 @@ namespace TFModFortRiseArcher
         bottom = Math.Max(bottom, pose.Height - anchorY);
       }
 
+      // Un dessin fin se ramene plus tard a la finesse du jeu, en divisant son cadre.
+      // Chaque cote est donc arrondi a un multiple de sa finesse : l'ancre tombe alors
+      // sur un pixel entier du jeu, et les images d'une planche ne se chevauchent pas.
+      // Du vide ajoute autour du personnage, rien de plus.
+      int n = design?.ArtScaleOrOne ?? 1;
+
+      if (n > 1)
+      {
+        left = RoundUp(left, n);
+        top = RoundUp(top, n);
+        right = RoundUp(right, n);
+        bottom = RoundUp(bottom, n);
+      }
+
       return new ForgeFrame(left + right, top + bottom, left, top);
+    }
+
+    private static int RoundUp(int value, int multiple)
+    {
+      return (value + multiple - 1) / multiple * multiple;
     }
 
     /// <summary>

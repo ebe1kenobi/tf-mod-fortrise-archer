@@ -50,8 +50,56 @@ namespace TFModFortRiseArcher
     /// Portee jusqu'a l'enregistrement : c'est elle que le jeu doit recevoir, et
     /// non une constante. Une planche faite d'images de 40 declaree en 24 serait
     /// decoupee n'importe ou.
+    ///
+    /// En texels de <see cref="Texel"/> : c'est la mesure des planches telles qu'elles
+    /// sont, et donc celle que leur decoupe attend.
     /// </summary>
     public ForgeFrame Frame;
+
+    /// <summary>Finesse du dessin, en pixels d'image par pixel du jeu. Voir ForgeDesign.ArtScale.</summary>
+    public int ArtScale = 1;
+
+    /// <summary>
+    /// Finesse des planches en ce moment : celle du dessin en sortant de Build, celle
+    /// que le jeu accepte apres ForgeResolution.Fit.
+    /// </summary>
+    public int Texel = 1;
+
+    /// <summary>
+    /// L'ancre en pixels du JEU, ce que les donnees de sprite attendent - la decoupe
+    /// en texels, l'origine en pixels du monde. En x1 elle vaut celle du cadre. Exacte :
+    /// le cadre d'un dessin fin est arrondi a un multiple de sa finesse.
+    /// </summary>
+    public int OriginX => Frame.OriginX / Math.Max(1, Texel);
+
+    public int OriginY => Frame.OriginY / Math.Max(1, Texel);
+
+    /// <summary>
+    /// Les hauteurs de tete, en pixels du JEU, comme l'ancre.
+    ///
+    /// Le dessin les mesure en pixels d'image - l'ancre de son cadre, moins les ecarts
+    /// releves pose par pose - et on les divise ici. Les valeurs relevees sur les
+    /// planches Broforce, qui servent quand le dessin n'a pas de tete, sont deja en
+    /// pixels du jeu : on n'y touche pas.
+    /// </summary>
+    public int[] HeadYOrigins(ForgeDesign design)
+    {
+      int scale = Math.Max(1, ArtScale);
+      int anchor = Frame.OriginY * scale / Math.Max(1, Texel);
+      int[] origins = ForgeSlots.HeadYOrigins(design, HasHead, anchor);
+
+      if (!HasHead || scale == 1)
+      {
+        return origins;
+      }
+
+      for (int i = 0; i < origins.Length; i++)
+      {
+        origins[i] = (int)Math.Floor(origins[i] / (float)scale + 0.5f);
+      }
+
+      return origins;
+    }
 
     public ForgeImage Body;
     public ForgeImage BodyRed;
@@ -158,6 +206,12 @@ namespace TFModFortRiseArcher
         var art = new ForgeArt();
         art.Frame = frame;
 
+        // Tout s'assemble a la finesse du DESSIN : c'est la seule ou ses mesures -
+        // fenetre, decalages, cadre - ont un sens. Le passage a celle du jeu vient
+        // apres, d'un bloc. Voir ForgeResolution.
+        art.ArtScale = design.ArtScaleOrOne;
+        art.Texel = art.ArtScale;
+
         // La pose debout sert de repli : une planche a trous ferait clignoter le
         // personnage, et le vide se remarque moins qu'un archer qui disparait en
         // sautant. Les emplacements ainsi combles sont rapportes, pour que l'ecran
@@ -201,12 +255,16 @@ namespace TFModFortRiseArcher
         art.CorpseBlue = Tinted(art.Corpse, BlueHue);
         art.CorpseFlash = Silhouette(art.Corpse);
 
+        // Les cadres fixes du jeu - statue de 20, portraits de 60x120 et 50x50 - sont
+        // en pixels du jeu : a la finesse du dessin, ils grandissent avec lui.
+        int n = art.ArtScale;
+
         ForgeImage idle = FirstFrame(art.Body, frame);
-        art.Statue = Statue(idle);
-        art.PortraitJoined = Enlarged(idle, 60, 120, 4);
-        art.PortraitNotJoined = Enlarged(idle, 60, 120, 4);
-        art.PortraitWin = Enlarged(idle, 50, 50, 2);
-        art.PortraitLose = Enlarged(idle, 50, 50, 2);
+        art.Statue = Statue(idle, 20 * n);
+        art.PortraitJoined = Enlarged(idle, 60 * n, 120 * n, 4);
+        art.PortraitNotJoined = Enlarged(idle, 60 * n, 120 * n, 4);
+        art.PortraitWin = Enlarged(idle, 50 * n, 50 * n, 2);
+        art.PortraitLose = Enlarged(idle, 50 * n, 50 * n, 2);
 
         BuildHat(art, design, frame);
 
@@ -747,15 +805,15 @@ namespace TFModFortRiseArcher
     /// entier. S'il n'y tient pas un jour, on le rogne : une statue legerement coupee
     /// se remarque moins qu'une statue floue.
     /// </summary>
-    private static ForgeImage Statue(ForgeImage idle)
+    private static ForgeImage Statue(ForgeImage idle, int size)
     {
-      var statue = new ForgeImage(20, 20);
-      int left = Math.Max(0, (idle.Width - 20) / 2);
-      int top = Math.Max(0, idle.Height - 20);
+      var statue = new ForgeImage(size, size);
+      int left = Math.Max(0, (idle.Width - size) / 2);
+      int top = Math.Max(0, idle.Height - size);
 
-      for (int y = 0; y < 20 && top + y < idle.Height; y++)
+      for (int y = 0; y < size && top + y < idle.Height; y++)
       {
-        for (int x = 0; x < 20 && left + x < idle.Width; x++)
+        for (int x = 0; x < size && left + x < idle.Width; x++)
         {
           statue[x, y] = idle[left + x, top + y];
         }

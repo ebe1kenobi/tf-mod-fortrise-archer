@@ -308,6 +308,24 @@ namespace TFModFortRiseArcher
     /// </summary>
     public string VictoryMusic { get; set; } = ForgeMusic.Auto;
 
+    /// <summary>
+    /// Finesse du dessin : combien de pixels d'image pour un pixel du jeu.
+    ///
+    /// Un personnage dessine deux fois plus fin qu'un archer d'origine n'est pas un
+    /// personnage deux fois plus grand, et rien dans ses images ne permet de faire la
+    /// difference - c'est donc a son auteur de le dire. A 2, la forge fabrique ses
+    /// planches en x2 pour un rendu HD d'Upscale, et les ramene en x1 sinon : dans les
+    /// deux cas l'archer occupe la place d'un archer du jeu.
+    ///
+    /// Toutes les mesures du dessin - fenetre, decalages, hauteurs de tete - restent en
+    /// pixels d'IMAGE : changer ce reglage ne demande pas de recaler quoi que ce soit.
+    /// </summary>
+    public int ArtScale { get; set; } = 1;
+
+    /// <summary>La finesse bornee : un fichier ancien ou retouche a la main peut porter n'importe quoi.</summary>
+    [JsonIgnore]
+    public int ArtScaleOrOne => Math.Clamp(ArtScale, 1, ForgeResolution.MaxArtScale);
+
     /// <summary>Vrai si ce dessin est le costume ALT d'un autre.</summary>
     [JsonIgnore]
     public bool IsAlt => !string.IsNullOrEmpty(AltOf);

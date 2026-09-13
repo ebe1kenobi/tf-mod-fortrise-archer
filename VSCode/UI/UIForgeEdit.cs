@@ -122,6 +122,15 @@ namespace TFModFortRiseArcher
       adjustRow.OnConfirmed = OpenAdjust;
       rows.Add(adjustRow);
 
+      // Juste sous la taille, parce que c'est l'autre facon d'y repondre. SIZE reduit
+      // les pixels du dessin ; ART SCALE les garde et dit au jeu combien il y en a par
+      // pixel du monde - le detail survit alors en rendu HD d'Upscale.
+      UIMenuRow artRow = MakeRow(rows.Count, "ART SCALE");
+      artRow.RightText = () => "X" + design.ArtScaleOrOne;
+      artRow.OnLeft = () => MoveArtScale(-1);
+      artRow.OnRight = () => MoveArtScale(1);
+      rows.Add(artRow);
+
       // Les memes ecrans que les profils, sur un autre sujet. Poses juste apres les
       // poses : on recolore ce qu'on vient de composer, et une palette relevee sur un
       // archer a moitie rempli n'aurait pas ses vraies couleurs.
@@ -395,6 +404,14 @@ namespace TFModFortRiseArcher
     {
       design.WindowX = Math.Clamp(design.WindowX + dx, 0, 32);
       design.WindowY = Math.Clamp(design.WindowY + dy, 0, 32);
+      design.Touch();
+      Say(null, null);
+      preview?.Show(design);
+    }
+
+    private void MoveArtScale(int delta)
+    {
+      design.ArtScale = Math.Clamp(design.ArtScaleOrOne + delta, 1, ForgeResolution.MaxArtScale);
       design.Touch();
       Say(null, null);
       preview?.Show(design);

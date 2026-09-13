@@ -114,6 +114,7 @@ namespace TFModFortRiseArcher
       // a lieu a l'ouverture d'une fiche, quand tous les mods sont charges.
       PowerImport.Bind(context.Interop);
       AiImport.Bind(context.Interop);
+      UpscaleImport.Bind(context.Interop);
     }
   }
 }

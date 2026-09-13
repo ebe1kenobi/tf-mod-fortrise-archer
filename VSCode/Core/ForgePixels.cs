@@ -95,6 +95,42 @@ namespace TFModFortRiseArcher
     }
 
     /// <summary>
+    /// Change la finesse d'une image : <paramref name="from"/> texels par pixel du jeu
+    /// deviennent <paramref name="to"/>.
+    ///
+    /// Un rapport de deux entiers et non un pourcentage : x3 vers x2 ne s'ecrit pas en
+    /// pourcentage entier, et un arrondi y decalerait les images d'une planche les unes
+    /// par rapport aux autres. Meme echantillonnage au centre que <see cref="Scale"/>,
+    /// meme plus proche voisin : un sprite a bords francs le reste.
+    /// </summary>
+    public static Color[] Resample(Color[] pixels, ref Point size, int from, int to)
+    {
+      if (pixels == null || size.X <= 0 || size.Y <= 0 || from <= 0 || to <= 0 || from == to)
+      {
+        return pixels;
+      }
+
+      int width = Math.Max(1, (size.X * to + from / 2) / from);
+      int height = Math.Max(1, (size.Y * to + from / 2) / from);
+
+      var resampled = new Color[width * height];
+
+      for (int y = 0; y < height; y++)
+      {
+        int sourceY = Math.Min(size.Y - 1, (int)((y + 0.5f) * from / to));
+
+        for (int x = 0; x < width; x++)
+        {
+          int sourceX = Math.Min(size.X - 1, (int)((x + 0.5f) * from / to));
+          resampled[y * width + x] = pixels[sourceY * size.X + sourceX];
+        }
+      }
+
+      size = new Point(width, height);
+      return resampled;
+    }
+
+    /// <summary>
     /// Retourne l'image dans son propre cadre. La taille ne change pas.
     /// </summary>
     public static Color[] Flip(Color[] pixels, Point size, bool flipX, bool flipY)

@@ -134,11 +134,16 @@ namespace TFModFortRiseArcher
     /// <param name="anchorX">Ou tombe l'ancre dans l'image, en pixels d'image.</param>
     protected static void DrawVanillaFrame(Vector2 corner, float anchorX, float anchorY, float zoom)
     {
+      // A la finesse du dessin : un archer du jeu fait 24 pixels d'image de large dans
+      // un dessin en x2. Sans cela, un dessin fin paraitrait deux fois trop grand ici
+      // alors qu'il sortira a la bonne taille en jeu.
+      int k = UIForgeList.Editing?.ArtScaleOrOne ?? 1;
+
       Draw.HollowRect(new Rectangle(
-          (int)(corner.X + (anchorX - ForgeSlots.VanillaAnchorX) * zoom),
-          (int)(corner.Y + (anchorY - ForgeSlots.VanillaAnchorY) * zoom),
-          (int)(ForgeSlots.VanillaWidth * zoom),
-          (int)(ForgeSlots.VanillaHeight * zoom)), Color.Orange * 0.8f);
+          (int)(corner.X + (anchorX - ForgeSlots.VanillaAnchorX * k) * zoom),
+          (int)(corner.Y + (anchorY - ForgeSlots.VanillaAnchorY * k) * zoom),
+          (int)(ForgeSlots.VanillaWidth * k * zoom),
+          (int)(ForgeSlots.VanillaHeight * k * zoom)), Color.Orange * 0.8f);
     }
 
     protected override void OnSelect() { }

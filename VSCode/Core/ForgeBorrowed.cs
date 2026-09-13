@@ -67,7 +67,21 @@ namespace TFModFortRiseArcher
         return null;
       }
 
-      var image = new ForgeImage(source.Rect.Width, source.Rect.Height);
+      var size = new Point(source.Rect.Width, source.Rect.Height);
+
+      // **L'atlas peut avoir ete agrandi sous nos pieds.** En rendu HD, Upscale rebranche
+      // cette region sur sa planche x2 ou x3 : la lire telle quelle donnait un arc deux
+      // fois trop grand, declare comme un arc du jeu - en essai comme a l'export. La
+      // piece est ramenee en x1 : elle n'a pas de version HD, et le reste de l'archer
+      // n'en attend pas.
+      int factor = UpscaleImport.TextureFactor(source.Texture2D);
+
+      if (factor > 1)
+      {
+        pixels = ForgePixels.Resample(pixels, ref size, factor, 1);
+      }
+
+      var image = new ForgeImage(size.X, size.Y);
 
       for (int i = 0; i < pixels.Length; i++)
       {
