@@ -353,11 +353,17 @@ namespace TFModFortRiseArcher
     /// <summary>
     /// Joue un son de l'evenement, tire au hasard s'il y en a plusieurs.
     /// </summary>
+    /// <param name="obeysMasterPitch">
+    /// Suivre la hauteur globale, que le jeu abaisse pendant les ralentis. A FAUX pour
+    /// un son qui remplace un son du jeu cree lui-meme sans la suivre : celui du coup
+    /// final tombe juste apres DoSlowMoKill et sortait au ralenti, une octave trop bas.
+    /// </param>
     /// <returns>
     /// Vrai si un son a ete joue, ce qui indique a l'appelant de ne pas jouer celui
     /// du jeu.
     /// </returns>
-    public static bool TryPlay(ProfileData profile, string soundEvent, float volume)
+    public static bool TryPlay(ProfileData profile, string soundEvent, float volume,
+        bool obeysMasterPitch = true)
     {
       if (profile == null || string.IsNullOrEmpty(profile.Name) || string.IsNullOrEmpty(soundEvent))
       {
@@ -411,7 +417,7 @@ namespace TFModFortRiseArcher
       // Pan neutre : les WAV des profils sont des voix, pas des bruits situes dans le
       // niveau. Les latereliser sur la position du joueur les rend inaudibles d'un
       // cote de l'ecran.
-      effect.Play(volume * Audio.MasterVolume, Audio.MasterPitch, 0f);
+      effect.Play(volume * Audio.MasterVolume, obeysMasterPitch ? Audio.MasterPitch : 0f, 0f);
       return true;
     }
 

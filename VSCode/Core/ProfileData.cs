@@ -73,6 +73,15 @@ namespace TFModFortRiseArcher
     public string Power2 { get; set; } = "";
 
     /// <summary>
+    /// Arme du mod Weapons, par son identifiant ("Gun", "Sword"...), ou vide pour
+    /// suivre l'arme par defaut reglee dans Weapons.
+    ///
+    /// Une chaine et non un enum, pour la meme raison que le pouvoir : la liste des
+    /// armes appartient a Weapons. Une arme devenue inconnue retombe sur le defaut.
+    /// </summary>
+    public string Weapon { get; set; } = "";
+
+    /// <summary>
     /// Qui pilote cet archer : la chaine vide pour un humain, sinon le type d'un agent
     /// installe ("Jimmy").
     ///
@@ -189,6 +198,13 @@ namespace TFModFortRiseArcher
     /// fichier de meme nom.
     /// </summary>
     public List<OccasionalSound> OccasionalSounds { get; set; }
+
+    /// <summary>
+    /// Les fatalities du mod Arcade que ce joueur execute quand il acheve, par leur nom
+    /// ("Hammer", "UFO"...). Plusieurs = tirees au hasard. Null ou vide = la liste
+    /// cochee dans les reglages d'Arcade.
+    /// </summary>
+    public List<string> Fatalities { get; set; }
 
     /// <summary>Longueur maximale d'un nom, alignee sur celle du clavier virtuel.</summary>
     public const int MaxNameLength = 12;

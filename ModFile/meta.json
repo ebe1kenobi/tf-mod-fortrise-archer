@@ -1,6 +1,6 @@
 {
   "name": "Archer",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "ebe1.kenobi",
   "description": "Archer profiles: name, favourite archer, costume, colors, sounds and powers",
   "dll": "TFModFortRiseArcher.dll",
@@ -13,6 +13,10 @@
   "optionalDependencies": [
     {
       "name": "Power",
+      "version": "1.1.0"
+    },
+    {
+      "name": "Weapons",
       "version": "1.1.0"
     }
   ]

@@ -92,11 +92,14 @@ namespace TFModFortRiseArcher
     public static bool IsOpen { get; private set; }
 
     /// <summary>Les lignes, dans l'ordre d'affichage.</summary>
-    private enum Row { Name, Archer, Costume, PowerLB, PowerRB, Create, Count }
+    private enum Row { Name, Archer, Costume, Weapon, PowerLB, PowerRB, Create, Count }
 
     /// <summary>Les deux emplacements de pouvoir, quand Power est la.</summary>
     private string power = "";
     private string power2 = "";
+
+    /// <summary>L'arme, quand Weapons est la. Vide : celle reglee par defaut dans Weapons.</summary>
+    private string weapon = "";
 
     public RollcallNewProfile(int playerIndex, Vector2 center, ProfileData editing = null,
         RollcallElement element = null) : base(center)
@@ -115,6 +118,7 @@ namespace TFModFortRiseArcher
         alt = editing.Costume == ProfileCostumes.Alt;
         power = editing.Power ?? "";
         power2 = editing.Power2 ?? "";
+        weapon = editing.Weapon ?? "";
         return;
       }
 
@@ -250,6 +254,10 @@ namespace TFModFortRiseArcher
           }
           break;
 
+        case Row.Weapon:
+          weapon = CycleWeapon(weapon, step);
+          break;
+
         case Row.PowerLB:
           power = CyclePower(power, step);
           break;
@@ -271,6 +279,38 @@ namespace TFModFortRiseArcher
     private string CyclePower(string current, int step)
     {
       string[] ids = PowerImport.PowerIds();
+
+      if (ids.Length == 0)
+      {
+        Sounds.ui_invalid.Play(160f);
+        return current;
+      }
+
+      int position = 0;
+
+      for (int i = 0; i < ids.Length; i++)
+      {
+        if (string.Equals(ids[i], current, StringComparison.OrdinalIgnoreCase))
+        {
+          position = i + 1;
+          break;
+        }
+      }
+
+      int count = ids.Length + 1;
+      position = (position + step % count + count) % count;
+
+      Sounds.ui_move1.Play(160f);
+      return position == 0 ? "" : ids[position - 1];
+    }
+
+    /// <summary>
+    /// Fait defiler les armes, DEFAULT en tete - meme regle que les pouvoirs : vide
+    /// veut dire "l'arme reglee par defaut dans Weapons", pas "aucune arme".
+    /// </summary>
+    private string CycleWeapon(string current, int step)
+    {
+      string[] ids = WeaponImport.WeaponIds();
 
       if (ids.Length == 0)
       {
@@ -382,6 +422,12 @@ namespace TFModFortRiseArcher
           profile.Power2 = power2;
         }
 
+        // Meme prudence pour l'arme.
+        if (WeaponImport.Available)
+        {
+          profile.Weapon = weapon;
+        }
+
         ProfileStorage.Save();
 
         // Le profil est ATTRIBUE dans la foulee a celui qui vient de le creer : c'est
@@ -428,6 +474,11 @@ namespace TFModFortRiseArcher
       DrawRow(Row.Archer, "ARCHER", ArcherCatalog.NameOf(archer), ref y);
       DrawRow(Row.Costume, "COSTUME",
           ArcherCatalog.HasAlt(archer) ? (alt ? "ALT" : "NORMAL") : "-", ref y);
+      bool hasWeapons = WeaponImport.Available;
+
+      DrawRow(Row.Weapon, "WEAPON",
+          hasWeapons ? WeaponLabel(weapon) : NeedsWeapons, ref y, hasWeapons);
+
       // Les rubriques du mod Power. Grisees quand il n'est pas la, comme sur la fiche
       // complete : les cacher ferait croire qu'elles n'existent pas, alors qu'il suffit
       // d'installer un mod pour les avoir.
@@ -446,6 +497,15 @@ namespace TFModFortRiseArcher
 
     /// <summary>Ce qu'on affiche a droite d'une rubrique que le mod Power remplirait.</summary>
     private const string NeedsPower = "NEEDS POWER MOD";
+
+    private const string NeedsWeapons = "NEEDS WEAPONS MOD";
+
+    private static string WeaponLabel(string weaponId)
+    {
+      return string.IsNullOrEmpty(weaponId)
+          ? "DEFAULT"
+          : WeaponImport.TitleOf(weaponId).ToUpperInvariant();
+    }
 
     /// <summary>
     /// Libelle du pouvoir choisi. "DEFAULT" quand le profil n'en impose aucun : c'est

@@ -37,6 +37,10 @@ namespace TFModFortRiseArcher
 
     public const string Win = "WIN";
 
+    // Joue par le mod Arcade quand le joueur nargue (BAS deux fois), via l'API
+    // IProfilesSoundApi. Sans Arcade, l'evenement existe mais ne sonne jamais.
+    public const string Emote = "EMOTE";
+
     public const string KilledByPrefix = "KILLED_BY_";
 
     /// <summary>Evenements communs a tous les profils, dans l'ordre d'affichage.</summary>
@@ -45,7 +49,7 @@ namespace TFModFortRiseArcher
       Die, DieBomb, DieEnv, DieLaser, DieStomp,
       FireArrow, Jump, Land, Duck, Aim, AimCancel,
       Grab, ArrowGrab, ArrowRecover, NoFire,
-      Win
+      Win, Emote
     };
 
     public static string KilledBy(string killerProfileName)

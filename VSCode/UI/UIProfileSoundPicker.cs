@@ -220,9 +220,15 @@ namespace TFModFortRiseArcher
     /// <summary>Place voulue a l'ecran, hors defilement de la liste.</summary>
     private Vector2 anchor;
 
-    public UIPickerHeader(Vector2 position, string profileName, string soundEvent) : base(position)
+    public UIPickerHeader(Vector2 position, string profileName, string soundEvent)
+        : this(position, $"{profileName} - {SoundEvents.Label(soundEvent)}")
     {
-      line = $"{profileName} - {SoundEvents.Label(soundEvent)}";
+    }
+
+    /// <summary>Une ligne deja composee (ecran des fatalities).</summary>
+    public UIPickerHeader(Vector2 position, string text) : base(position)
+    {
+      line = text;
       tweenTo = position;
       anchor = position;
       tweenFrom = position - Vector2.UnitY * 40f;

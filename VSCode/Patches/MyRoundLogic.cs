@@ -59,7 +59,9 @@ namespace TFModFortRiseArcher
         __instance.Session.CurrentLevel.OrbLogic.DoSlowMoKill();
         __instance.Session.MatchSettings.LevelSystem.StopVersusMusic();
 
-        if (!ProfileSfx.TryPlay(profile, SoundEvents.Win, 1f))
+        // Hauteur normale malgre le ralenti qu'on vient de lancer : le son du jeu qu'on
+        // remplace, sfx_finalKill, est cree pour l'ignorer.
+        if (!ProfileSfx.TryPlay(profile, SoundEvents.Win, 1f, obeysMasterPitch: false))
         {
           // Le son a disparu entre la verification et la lecture : on a deja coupe la
           // musique, mieux vaut laisser la sequence d'origine reprendre la main.

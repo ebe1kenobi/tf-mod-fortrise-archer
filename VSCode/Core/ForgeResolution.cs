@@ -18,8 +18,12 @@ namespace TFModFortRiseArcher
   /// </summary>
   public static class ForgeResolution
   {
-    /// <summary>Au-dela, une image de pose ne tient plus dans l'apercu des menus.</summary>
-    public const int MaxArtScale = 4;
+    /// <summary>
+    /// La plus haute finesse de rendu qu'Upscale propose : un dessin plus fin n'aurait
+    /// jamais l'occasion de s'afficher tel quel. L'apercu des menus n'est pas une limite,
+    /// il reduit de moitie en moitie ce qui ne tient pas.
+    /// </summary>
+    public const int MaxArtScale = 6;
 
     /// <summary>
     /// La finesse a laquelle fabriquer les planches d'un dessin, dans cette session.

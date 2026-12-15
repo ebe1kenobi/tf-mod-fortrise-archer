@@ -123,8 +123,9 @@ finds the previous round's profiles.
 
 ### Making or editing a profile without leaving the screen
 
-**UP then Y** opens a small window on the select screen: `NAME`, `ARCHER`, `COSTUME`, and
-a last row to confirm. It is the gesture the old *CustomName* mod used, and it needs two
+**UP then Y** opens a small window on the select screen: `NAME`, `ARCHER`, `COSTUME`,
+`WEAPON`, `POWER LB`, `POWER RB`, and a last row to confirm. The weapon and power rows are
+greyed out without the **Weapons** or **Power** mod. It is the gesture the old *CustomName* mod used, and it needs two
 steps because Y on its own cycles the profiles — which is what you want ninety percent of
 the time.
 
@@ -157,9 +158,11 @@ virtual keyboard; `Alt` on a row deletes the profile.
 | `CONTROL` | Who plays this profile: `HUMAN`, or one of the installed AIs. |
 | `ARCHER` | Favourite archer, on the arrows. |
 | `COSTUME` | Normal or alternative costume. Greyed out if the archer has no alternative. |
+| `WEAPON` | What the archer holds instead of the bow, from the **Weapons** mod. See [The weapon](#the-weapon). |
 | `POWER LB` | Left trigger power, on the arrows. |
 | `POWER RB` | Right trigger power, same rule. |
 | `VICTORY MUSIC` | End-of-round music when this profile wins. The arrows cycle the game's tracks, Confirm opens the list of dropped files. |
+| `FATALITY` | The **Arcade** fatalities this player performs: one box per fatality, several = drawn at random. None ticked (`ARCADE`) = the list ticked in Arcade's settings. Greyed out without Arcade. |
 | `SOUNDS` | Sounds per event. |
 | `IMAGES` | Personal portraits. |
 | `COLORS` | Sprite recolouring trials. |
@@ -226,6 +229,21 @@ Each addition goes into an interface of its own - `IProfilesPowerApi`,
 builds its proxy on the **shape** of the members, so a caller declaring a member absent
 from the installed version gets nothing at all, not even the members that do exist.
 
+### The weapon
+
+`WEAPON` holds the weapon of the **Weapons** mod that replaces the bow for the whole
+match: gun, shotgun, sniper, grenades, sword, boomerang, javelins, knives, axe - or the
+bow itself. Weapons owns the list; Archer only records the identifier.
+
+It sits right after the costume and before the powers: what the archer holds in hand is
+still part of how it looks. The rule is the powers' one. `DEFAULT` comes first in the
+cycle and leaves it to the Weapons mod's `Default weapon` setting - the bow, until it is
+changed. An identifier that has become unknown behaves like `DEFAULT`.
+
+The dependency is **optional on both sides**: without Weapons the row stays, greyed on
+`NEEDS WEAPONS MOD`; without Archer, everyone gets the default weapon. Weapons asks for
+`IProfilesWeaponApi` and re-reads the choice at every round.
+
 ## Sounds
 
 The WAVs live in a **shared pool**; assigning one to a profile copies the file into its
@@ -241,8 +259,11 @@ you can drop files in while the game is running.
 
 ### Events
 
-`DIE`, `DIE_BOMB`, `DIE_ENV`, `DIE_LASER`, `DIE_STOMP`, `FIRE_ARROW`, `WIN`, plus one
+`DIE`, `DIE_BOMB`, `DIE_ENV`, `DIE_LASER`, `DIE_STOMP`, `FIRE_ARROW`, `WIN`, `EMOTE`, plus one
 `KILLED_BY_<OTHER PROFILE>` per other profile.
+
+`EMOTE` is played by the Arcade mod when the archer taunts (DOWN twice); other mods
+can play any event through `IProfilesSoundApi.PlayProfileSound(playerIndex, event)`.
 
 An event takes **several sounds**: the mod draws one at random. `KILLED_BY_X` wins over
 `DIE` when it exists, being the more specific of the two.
@@ -456,6 +477,22 @@ serves every pose - a window adjusted pose by pose would make the character hop 
 of walk. One pixel off shows: the character floats or sinks into the ground, hence the
 animated preview alongside.
 
+### Art scale
+
+`ART SCALE` (x1 to x6) says how much finer than a game sprite the drawing is: a Mario drawn
+twice as fine as an original archer is x2. It keeps **the size of an archer** on screen;
+only the detail changes.
+
+The forge assembles the archer at the drawing's scale, then brings the sheets down to what
+the session can show: x1 without the **Upscale** mod, the smaller of the drawing's and the
+render's scale with Upscale's HD render on. Upscale is told how fine each texture is
+through its API (`IUpscaleHdApi`), and draws it at the right size. Nothing is gained by
+going finer than the render: the surplus would be lost on screen.
+
+The pieces borrowed from the game's atlas - bow, aimer, gems - are read at x1 even when
+Upscale has swapped in its enlarged atlas (`IUpscaleTextureApi` gives the factor), or they
+would come out two or three times too big.
+
 ### Hat
 
 Three slots at the end of the list, all optional: `HAT`, `BLUE HAT`, `RED HAT`. Without
@@ -529,6 +566,11 @@ restart.
 
 `EXPORT AS MOD` writes a real mod into `Mods/Ebe1.Forge.<name>`, which goes through the
 normal loading path and survives the drawing being deleted.
+
+An archer drawn finer than x1 is exported at x1 in the usual place, plus one version per
+finer scale under `Content/Upscale/x2` ... `x{N}`, listed in `Content/Upscale/hd.xml`.
+Upscale picks the one matching its render; without Upscale the x1 version plays. The
+exported mod needs neither Archer nor Upscale to load.
 
 Export does not handle the **ALT costume** yet: it would write an `<AltArcher>` naming
 sheets absent from the mod, which would bring loading down. Both or neither.
@@ -666,6 +708,7 @@ Everything else lives in **interfaces of its own**, each to be asked for separat
 | `IProfilesPowerApi` | `GetPlayerPower(int)` | Left trigger power, or empty. |
 | `IProfilesPower2Api` | `GetPlayerPower2(int)` | Right trigger power, or empty. |
 | `IProfilesPowerKeysApi` | the profile's power keys | Read by the Power mod. |
+| `IProfilesWeaponApi` | `GetPlayerWeapon(int)` | Weapon identifier, or empty. Read by the Weapons mod. |
 
 One interface per addition, and never an extra member on an interface already published:
 the interop's proxy is built on the **shape** of the members, so a caller declaring a

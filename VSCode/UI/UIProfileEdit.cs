@@ -91,6 +91,18 @@ namespace TFModFortRiseArcher
       costumeRow.OnConfirmed = ToggleCostume;
       rows.Add(costumeRow);
 
+      // L'arme qui remplace l'arc. Juste apres le costume et avant les pouvoirs : c'est
+      // ce que l'archer tient en main, donc encore de l'ordre de son apparence. Toujours
+      // posee, grisee sans le mod Weapons - meme raison que les pouvoirs ci-dessous.
+      UIMenuRow weaponRow = MakeRow(rows.Count, "WEAPON");
+      weaponRow.RightText = () => WeaponLabel(profile.Weapon);
+      weaponRow.OnLeft = () => CycleWeapon(-1);
+      weaponRow.OnRight = () => CycleWeapon(1);
+      weaponRow.OnConfirmed = () => CycleWeapon(1);
+      weaponRow.IsInactive = () => !WeaponImport.Available;
+      weaponRow.InactiveText = () => "NEEDS WEAPONS MOD";
+      rows.Add(weaponRow);
+
       // Les rubriques de pouvoir sont TOUJOURS posees, meme sans le mod Power - elles
       // sont alors grisees et disent ce qui manque. Les cacher etait plus propre a
       // l'ecran, mais personne ne pouvait deviner qu'un mod complementaire existait :
@@ -131,6 +143,15 @@ namespace TFModFortRiseArcher
       // depose.
       musicRow.OnConfirmed = PickMusicFile;
       rows.Add(musicRow);
+
+      // Les fatalities du mod Arcade que ce joueur execute. Toujours posee, grisee sans
+      // Arcade - meme raison que les pouvoirs.
+      UIMenuRow fatalityRow = MakeRow(rows.Count, "FATALITY");
+      fatalityRow.RightText = () => UIProfileFatalities.Label(profile);
+      fatalityRow.OnConfirmed = () => MenuNav.Push(Main, ModRegisters.MenuState<UIProfileFatalities>());
+      fatalityRow.IsInactive = () => !ArcadeImport.Available;
+      fatalityRow.InactiveText = () => "NEEDS ARCADE MOD";
+      rows.Add(fatalityRow);
 
       UIMenuRow soundsRow = MakeRow(rows.Count, "SOUNDS");
       soundsRow.RightText = TotalSounds;
@@ -246,6 +267,47 @@ namespace TFModFortRiseArcher
       return string.IsNullOrEmpty(powerId)
           ? "DEFAULT"
           : PowerImport.TitleOf(powerId).ToUpperInvariant();
+    }
+
+    /// <summary>
+    /// Libelle de l'arme choisie. "DEFAULT" quand le profil n'en impose aucune : c'est
+    /// alors l'arme par defaut reglee dans Weapons - l'arc, tant qu'on n'y a pas touche.
+    /// </summary>
+    private static string WeaponLabel(string weaponId)
+    {
+      return string.IsNullOrEmpty(weaponId)
+          ? "DEFAULT"
+          : WeaponImport.TitleOf(weaponId).ToUpperInvariant();
+    }
+
+    /// <summary>Fait defiler les armes, DEFAULT en tete du cycle.</summary>
+    private void CycleWeapon(int direction)
+    {
+      string[] ids = WeaponImport.WeaponIds();
+      if (ids.Length == 0)
+      {
+        return;
+      }
+
+      // Position dans le cycle : 0 = DEFAULT, puis les armes. Un identifiant inconnu -
+      // arme retiree depuis l'enregistrement - est traite comme DEFAULT.
+      int position = 0;
+      for (int i = 0; i < ids.Length; i++)
+      {
+        if (string.Equals(ids[i], profile.Weapon, StringComparison.OrdinalIgnoreCase))
+        {
+          position = i + 1;
+          break;
+        }
+      }
+
+      int count = ids.Length + 1;
+      position = (position + direction % count + count) % count;
+
+      profile.Weapon = position == 0 ? "" : ids[position - 1];
+      saved = false;
+
+      Sounds.ui_move1.Play(160f, 1f);
     }
 
     /// <summary>Ce qu'on affiche a droite d'une rubrique que le mod Power remplirait.</summary>

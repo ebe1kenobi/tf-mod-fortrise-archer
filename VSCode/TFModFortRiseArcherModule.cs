@@ -53,6 +53,8 @@ namespace TFModFortRiseArcher
           new MenuStateConfiguration { MenuStateType = typeof(UIProfileSounds) });
       context.Registry.MenuStates.RegisterMenuState("ProfileSoundPicker",
           new MenuStateConfiguration { MenuStateType = typeof(UIProfileSoundPicker) });
+      context.Registry.MenuStates.RegisterMenuState("ProfileFatalities",
+          new MenuStateConfiguration { MenuStateType = typeof(UIProfileFatalities) });
       context.Registry.MenuStates.RegisterMenuState("ProfileGamepad",
           new MenuStateConfiguration { MenuStateType = typeof(UIProfileGamepad) });
       context.Registry.MenuStates.RegisterMenuState("ProfileKeyboard",
@@ -113,6 +115,8 @@ namespace TFModFortRiseArcher
       // On retient l'interop sans interroger : voir PowerImport.Bind. La resolution
       // a lieu a l'ouverture d'une fiche, quand tous les mods sont charges.
       PowerImport.Bind(context.Interop);
+      WeaponImport.Bind(context.Interop);
+      ArcadeImport.Bind(context.Interop);
       AiImport.Bind(context.Interop);
       UpscaleImport.Bind(context.Interop);
     }

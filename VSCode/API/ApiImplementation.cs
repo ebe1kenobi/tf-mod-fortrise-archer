@@ -2,8 +2,30 @@ using System.Collections.Generic;
 
 namespace TFModFortRiseArcher;
 
-public class ApiImplementation : IProfilesModApi, IProfilesRosterApi, IProfilesPowerApi, IProfilesPower2Api, IProfilesPowerKeysApi
+public class ApiImplementation : IProfilesModApi, IProfilesRosterApi, IProfilesPowerApi, IProfilesPower2Api, IProfilesPowerKeysApi, IProfilesWeaponApi, IProfilesSoundApi, IProfilesFatalityApi
 {
+  /// <summary>Les fatalities choisies dans la fiche du profil (voir IProfilesFatalityApi).</summary>
+  public string[] GetProfileFatalities(int playerIndex)
+  {
+    ProfileData profile = ProfileAssignment.Get(playerIndex);
+    return profile?.Fatalities?.ToArray() ?? System.Array.Empty<string>();
+  }
+
+  /// <summary>Joue un son du profil de cet emplacement (voir IProfilesSoundApi).</summary>
+  public bool PlayProfileSound(int playerIndex, string soundEvent)
+  {
+    try
+    {
+      ProfileData profile = ProfileAssignment.Get(playerIndex);
+      return profile != null && ProfileSfx.TryPlay(profile, soundEvent, 1f, obeysMasterPitch: false);
+    }
+    catch (System.Exception e)
+    {
+      Log.Error($"[Sfx] son {soundEvent} demande par un autre mod : {e.Message}");
+      return false;
+    }
+  }
+
   /// <summary>
   /// Les touches choisies pour le pouvoir de cet emplacement. Tableau vide quand le
   /// profil n'en impose aucune : l'appelant garde alors les siennes.
@@ -43,6 +65,12 @@ public class ApiImplementation : IProfilesModApi, IProfilesRosterApi, IProfilesP
   public string GetPlayerPower2(int playerIndex)
   {
     return ProfileAssignment.Get(playerIndex)?.Power2 ?? "";
+  }
+
+  /// <summary>L'arme du profil, pour le mod Weapons. Relue a chaque manche par Weapons.</summary>
+  public string GetPlayerWeapon(int playerIndex)
+  {
+    return ProfileAssignment.Get(playerIndex)?.Weapon ?? "";
   }
 
   // En dur pour l'instant : des que le mod est charge, il tient le rollcall. Le jour
