@@ -150,8 +150,8 @@ namespace TFModFortRiseArcher
       var resource = new FileResourceInfo(null, file, path)
       {
         ResourceType = path.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase)
-            ? typeof(RiseCore.ResourceTypeOggFile)
-            : typeof(RiseCore.ResourceTypeWavFile)
+            ? typeof(FortRise.ResourceTypeOggFile)
+            : typeof(FortRise.ResourceTypeWavFile)
       };
 
       Music.TrackMap[name] = new TrackInfo(name, resource);
